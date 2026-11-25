@@ -9,14 +9,17 @@ RELEASE_CFLAGS=$(BASE_CFLAGS) -g -mpentiumpro -O6 -ffast-math -funroll-loops \
 DEBUG_CFLAGS=$(BASE_CFLAGS) -g
 LDFLAGS=-lm
 
-DO_CC=$(CC) $(CFLAGS) -o $@ -c $<
-DO_DEBUG_CC=$(CC) $(DEBUG_CFLAGS) -o $@ -c $<
+CINCLUDES=$(shell pkg-config --cflags sdl3)
+LDLIBS=$(shell pkg-config --libs sdl3)
+
+DO_CC=$(CC) $(CFLAGS) $(CINCLUDES) -o $@ -c $<
+DO_DEBUG_CC=$(CC) $(DEBUG_CFLAGS) $(CINCLUDES) -o $@ -c $<
 
 #############################################################################
 # SETUP AND BUILD
 #############################################################################
 
-.PHONY: targets prepare clean
+.PHONY: targets prepare clean compdb
 
 TARGETS = $(BUILDDIR)/bin/quake
 targets: $(TARGETS)
@@ -25,7 +28,12 @@ prepare:
 	mkdir -p $(BUILDDIR)/bin
 
 clean:
+	rm compile_commands.json
 	rm -rf $(BUILDDIR)
+
+compdb:
+	bear -- make clean
+	bear -- make
 
 #############################################################################
 # Quake
@@ -105,7 +113,7 @@ OBJS = \
 #	$(BUILDDIR)/math.o
 
 $(BUILDDIR)/bin/quake : $(OBJS) | prepare
-	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LDLIBS)
 
 ####
 

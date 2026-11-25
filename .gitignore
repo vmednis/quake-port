@@ -1,1 +1,4 @@
 build/
+id1/
+compile_commands.json
+.cache

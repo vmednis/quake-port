@@ -22,6 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "errno.h"
 #include "quakedef.h"
 
+#define SDL_MAIN_USE_CALLBACKS 1
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_video.h>
+
 qboolean isDedicated;
 
 /*
@@ -134,34 +139,33 @@ SYSTEM IO
 
 void Sys_MakeCodeWriteable(unsigned long startaddr, unsigned long length) {}
 
-void Sys_Error(char *error, ...) {
-  va_list argptr;
+void Sys_Error(char *err, ...) {
+  va_list args;
 
-  printf("Sys_Error: ");
-  va_start(argptr, error);
-  vprintf(error, argptr);
-  va_end(argptr);
-  printf("\n");
+  va_start(args, err);
+  SDL_LogMessageV(0, SDL_LOG_PRIORITY_ERROR, err, args);
+  va_end(args);
 
+  SDL_Quit();
   exit(1);
 }
 
 void Sys_Printf(char *fmt, ...) {
-  va_list argptr;
+  va_list args;
 
-  va_start(argptr, fmt);
-  vprintf(fmt, argptr);
-  va_end(argptr);
+  va_start(args, fmt);
+  SDL_LogMessageV(0, SDL_LOG_PRIORITY_INFO, fmt, args);
+  va_end(args);
 }
 
-void Sys_Quit(void) { exit(0); }
+void Sys_Quit(void) {
+  SDL_Quit();
+  exit(0);
+}
 
 double Sys_FloatTime(void) {
-  static double t;
-
-  t += 0.1;
-
-  return t;
+  double ticks = (double)SDL_GetTicksNS();
+  return SDL_NS_TO_SECONDS(ticks);
 }
 
 char *Sys_ConsoleInput(void) { return NULL; }
@@ -175,10 +179,31 @@ void Sys_HighFPPrecision(void) {}
 void Sys_LowFPPrecision(void) {}
 
 //=============================================================================
+// instead of int main(int argc, char *argv[]) we are using the SDL3 callbacks
 
-int main(int argc, char **argv) {
-  // Should fix, added to compile along with decleration: TODO PORT
-  isDedicated = false;
+typedef struct {
+  double prevTime;
+} AppState;
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
+  // AppState setup
+  *appstate = malloc(sizeof(AppState));
+  AppState *state = (AppState *)*appstate;
+  state->prevTime = Sys_FloatTime();
+
+  // SDL setup
+  SDL_SetAppMetadata("Quake Port", "0.0.1", "com.example.quake");
+
+  if (!SDL_Init(SDL_INIT_VIDEO)) {
+    Sys_Error("Couldn't initialize SDL: %s", SDL_GetError());
+  }
+
+  if (!SDL_CreateWindow("Quake Port", 320, 200, 0)) {
+    Sys_Error("Failed to create window: %s", SDL_GetError());
+  }
+
+  // Quake setup
+  isDedicated = false; // TODO, PORT
 
   static quakeparms_t parms;
 
@@ -191,11 +216,34 @@ int main(int argc, char **argv) {
   parms.argc = com_argc;
   parms.argv = com_argv;
 
-  printf("Host_Init\n");
+  Sys_Printf("Host_Init\n");
   Host_Init(&parms);
-  while (1) {
-    Host_Frame(0.1);
-  }
 
-  return 0;
+  return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppIterate(void *appstate) {
+  AppState *state = (AppState *)appstate;
+
+  float timeNow = Sys_FloatTime();
+  float timeElapsed = timeNow - state->prevTime;
+
+  Host_Frame(timeElapsed);
+
+  state->prevTime = timeNow;
+
+  return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
+  if (event->type == SDL_EVENT_QUIT) {
+    return SDL_APP_SUCCESS;
+  }
+  return SDL_APP_CONTINUE;
+}
+
+void SDL_AppQuit(void *appstate, SDL_AppResult result) {
+  free(appstate);
+
+  Sys_Printf("Exiting properly");
 }
