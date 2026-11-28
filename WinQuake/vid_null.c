@@ -29,9 +29,9 @@ viddef_t vid; // global video state
 #define BASEWIDTH 320
 #define BASEHEIGHT 200
 
-SDL_Window *vid_window;
-SDL_Surface *vid_surface;
-SDL_Palette *vid_palette;
+SDL_Window *vid_window = NULL;
+SDL_Surface *vid_surface = NULL;
+SDL_Palette *vid_palette = NULL;
 
 short zbuffer[BASEWIDTH * BASEHEIGHT];
 byte surfcache[256 * 1024];
@@ -118,11 +118,41 @@ void VID_Update(vrect_t *rects) {
 D_BeginDirectRect
 ================
 */
-void D_BeginDirectRect(int x, int y, byte *pbitmap, int width, int height) {}
+void D_BeginDirectRect(int x, int y, byte *pbitmap, int width, int height) {
+  if (!vid_surface)
+    return;
+
+  unsigned int screen_width = vid.width;
+  for (int dy = 0; dy < height; dy++) {
+    for (int dx = 0; dx < width; dx++) {
+      byte *pixels = vid_surface->pixels;
+      int px = x + dx;
+      int py = y + dy;
+      pixels[py * screen_width + px] = pbitmap[dy * width + dx];
+    }
+  }
+}
 
 /*
 ================
 D_EndDirectRect
 ================
 */
-void D_EndDirectRect(int x, int y, int width, int height) {}
+void D_EndDirectRect(int x, int y, int width, int height) {
+  Sys_Printf("Should we blit?");
+
+  if (!vid_surface || !vid_window)
+    return;
+
+  Sys_Printf("Blitting success");
+
+  SDL_Rect sdl_rect;
+  sdl_rect.x = x;
+  sdl_rect.y = y;
+  sdl_rect.w = width;
+  sdl_rect.h = height;
+
+  SDL_Surface *win_surface = SDL_GetWindowSurface(vid_window);
+  SDL_BlitSurface(vid_surface, &sdl_rect, win_surface, &sdl_rect);
+  SDL_UpdateWindowSurface(vid_window);
+}
