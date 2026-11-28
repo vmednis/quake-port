@@ -139,12 +139,8 @@ D_EndDirectRect
 ================
 */
 void D_EndDirectRect(int x, int y, int width, int height) {
-  Sys_Printf("Should we blit?");
-
   if (!vid_surface || !vid_window)
     return;
-
-  Sys_Printf("Blitting success");
 
   SDL_Rect sdl_rect;
   sdl_rect.x = x;
