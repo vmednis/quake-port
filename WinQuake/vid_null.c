@@ -33,6 +33,9 @@ SDL_Window *vid_window = NULL;
 SDL_Surface *vid_surface = NULL;
 SDL_Palette *vid_palette = NULL;
 
+int vid_scale_prev = -1;
+cvar_t vid_scale = {"vid_scale", "2", true};
+
 short zbuffer[BASEWIDTH * BASEHEIGHT];
 byte surfcache[256 * 1024];
 
@@ -56,6 +59,8 @@ void VID_ShiftPalette(unsigned char *palette) { VID_SetPalette(palette); }
 void VID_Init(unsigned char *palette) {
   unsigned width = BASEWIDTH;
   unsigned height = BASEHEIGHT;
+
+  Cvar_RegisterVariable(&vid_scale);
 
   vid_window = SDL_CreateWindow("Quake Port", width, height, 0);
   if (!vid_window) {
@@ -95,18 +100,37 @@ void VID_Shutdown(void) {
 }
 
 void VID_Update(vrect_t *rects) {
+  if (!vid_surface || !vid_window)
+    return;
+
+  if (vid_scale_prev != vid_scale.value) {
+    if (vid_scale.value <= 0 || vid_scale.value > 4) {
+      vid_scale.value = 1;
+    }
+
+    vid_scale_prev = vid_scale.value;
+    int w = vid.width * vid_scale_prev;
+    int h = vid.height * vid_scale_prev;
+    SDL_SetWindowSize(vid_window, w, h);
+  }
   SDL_Surface *win_surface = SDL_GetWindowSurface(vid_window);
 
   vrect_t *q_rect = rects;
   while (q_rect != NULL) {
-    SDL_Rect sdl_rect;
-    sdl_rect.x = q_rect->x;
-    sdl_rect.y = q_rect->y;
-    sdl_rect.w = q_rect->width;
-    sdl_rect.h = q_rect->height;
+    SDL_Rect vid_rect;
+    vid_rect.x = q_rect->x;
+    vid_rect.y = q_rect->y;
+    vid_rect.w = q_rect->width;
+    vid_rect.h = q_rect->height;
 
-    SDL_BlitSurface(vid_surface, &sdl_rect, win_surface, &sdl_rect);
+    SDL_Rect win_rect;
+    win_rect.x = q_rect->x;
+    win_rect.y = q_rect->y;
+    win_rect.w = q_rect->width * vid_scale_prev;
+    win_rect.h = q_rect->height * vid_scale_prev;
 
+    SDL_BlitSurfaceScaled(vid_surface, &vid_rect, win_surface, &win_rect,
+                          SDL_SCALEMODE_NEAREST);
     q_rect = q_rect->pnext;
   }
 
@@ -139,16 +163,12 @@ D_EndDirectRect
 ================
 */
 void D_EndDirectRect(int x, int y, int width, int height) {
-  if (!vid_surface || !vid_window)
-    return;
+  vrect_t rects;
+  rects.x = x;
+  rects.y = y;
+  rects.width = width;
+  rects.height = height;
+  rects.pnext = NULL;
 
-  SDL_Rect sdl_rect;
-  sdl_rect.x = x;
-  sdl_rect.y = y;
-  sdl_rect.w = width;
-  sdl_rect.h = height;
-
-  SDL_Surface *win_surface = SDL_GetWindowSurface(vid_window);
-  SDL_BlitSurface(vid_surface, &sdl_rect, win_surface, &sdl_rect);
-  SDL_UpdateWindowSurface(vid_window);
+  VID_Update(&rects);
 }
