@@ -172,7 +172,11 @@ char *Sys_ConsoleInput(void) { return NULL; }
 
 void Sys_Sleep(void) {}
 
-void Sys_SendKeyEvents(void) {}
+void Sys_SendKeyEvents(void) {
+  // Called as a place to read keyboard events and create key_events
+  // handled in SDL_AppEvent instead, this seems to be permisable as
+  // glquake for linux handles key events outside this too.
+}
 
 void Sys_HighFPPrecision(void) {}
 
@@ -234,6 +238,82 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
   if (event->type == SDL_EVENT_QUIT) {
     return SDL_APP_SUCCESS;
+  }
+  if (event->type == SDL_EVENT_KEY_DOWN || event->type == SDL_EVENT_KEY_UP) {
+    int q_key = 0;
+    qboolean q_down = event->key.down;
+
+    if (event->key.key > 32 && event->key.key < 127) {
+      // Prtintable characters get passed as normal
+      q_key = event->key.key;
+    }
+
+    // Would be better to do with a hashmap but oh well, too lazy for now
+    if (event->key.key == SDLK_TAB)
+      q_key = K_TAB;
+
+    if (event->key.key == SDLK_RETURN)
+      q_key = K_ENTER;
+
+    if (event->key.key == SDLK_ESCAPE)
+      q_key = K_ESCAPE;
+
+    if (event->key.key == SDLK_SPACE)
+      q_key = K_SPACE;
+
+    if (event->key.key == SDLK_BACKSPACE)
+      q_key = K_BACKSPACE;
+
+    if (event->key.key == SDLK_UP)
+      q_key = K_UPARROW;
+
+    if (event->key.key == SDLK_DOWN)
+      q_key = K_DOWNARROW;
+
+    if (event->key.key == SDLK_LEFT)
+      q_key = K_LEFTARROW;
+
+    if (event->key.key == SDLK_RIGHT)
+      q_key = K_RIGHTARROW;
+
+    if (event->key.key == SDLK_LALT || event->key.key == SDLK_RALT)
+      q_key = K_ALT;
+
+    if (event->key.key == SDLK_LCTRL || event->key.key == SDLK_RCTRL)
+      q_key = K_CTRL;
+
+    if (event->key.key == SDLK_LSHIFT || event->key.key == SDLK_RSHIFT)
+      q_key = K_SHIFT;
+
+    if (event->key.key >= SDLK_F1 && event->key.key <= SDLK_F12) {
+      int dist = event->key.key - SDLK_F1;
+      q_key = K_F1 + dist;
+    }
+
+    if (event->key.key == SDLK_INSERT)
+      q_key = K_INS;
+
+    if (event->key.key == SDLK_DELETE)
+      q_key = K_DEL;
+
+    if (event->key.key == SDLK_PAGEDOWN)
+      q_key = K_PGDN;
+
+    if (event->key.key == SDLK_PAGEUP)
+      q_key = K_PGUP;
+
+    if (event->key.key == SDLK_HOME)
+      q_key = K_HOME;
+
+    if (event->key.key == SDLK_END)
+      q_key = K_END;
+
+    if (event->key.key == SDLK_PAUSE)
+      q_key = K_PAUSE;
+
+    if (q_key > 0) {
+      Key_Event(q_key, q_down);
+    }
   }
   return SDL_APP_CONTINUE;
 }
