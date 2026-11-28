@@ -28,7 +28,7 @@ prepare:
 	mkdir -p $(BUILDDIR)/bin
 
 clean:
-	rm compile_commands.json
+	rm -f compile_commands.json
 	rm -rf $(BUILDDIR)
 
 compdb:

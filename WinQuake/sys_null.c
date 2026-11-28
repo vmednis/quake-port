@@ -40,6 +40,9 @@ FILE IO
 #define MAX_HANDLES 10
 FILE *sys_handles[MAX_HANDLES];
 
+#define MEM_SIZE 16 * 1024 * 1024
+byte memory[MEM_SIZE];
+
 int findhandle(void) {
   int i;
 
@@ -218,8 +221,12 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
 
   static quakeparms_t parms;
 
-  parms.memsize = 8 * 1024 * 1024;
-  parms.membase = malloc(parms.memsize);
+  // This was done with malloc before, unfortunately this old codebase
+  // liberally mixes 32bit types with pointers and this sometimes resulted
+  // in very far jumps that overflowed and missed. i.e. in sv_main.c use of
+  // - pr_strings when loading the world
+  parms.memsize = MEM_SIZE;
+  parms.membase = memory;
   parms.basedir = ".";
 
   COM_InitArgv(argc, argv);
