@@ -1,19 +1,13 @@
 ARCH=$(shell uname -m)
 
 MOUNT_DIR=./WinQuake
-BUILDDIR=./build
+BUILD_DIR=./build
 
-BASE_CFLAGS=-Dstricmp=strcasecmp
-RELEASE_CFLAGS=$(BASE_CFLAGS) -g -mpentiumpro -O6 -ffast-math -funroll-loops \
-	-fomit-frame-pointer -fexpensive-optimizations
-DEBUG_CFLAGS=$(BASE_CFLAGS) -g
-LDFLAGS=-lm
-
-CINCLUDES=$(shell pkg-config --cflags sdl3)
-LDLIBS=$(shell pkg-config --libs sdl3)
-
+CINCLUDES=$(shell pkg-config --cflags sdl3 sdl3-mixer)
 DO_CC=$(CC) $(CFLAGS) $(CINCLUDES) -o $@ -c $<
-DO_DEBUG_CC=$(CC) $(DEBUG_CFLAGS) $(CINCLUDES) -o $@ -c $<
+
+LDFLAGS=-lm
+LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer)
 
 #############################################################################
 # SETUP AND BUILD
@@ -21,15 +15,15 @@ DO_DEBUG_CC=$(CC) $(DEBUG_CFLAGS) $(CINCLUDES) -o $@ -c $<
 
 .PHONY: targets prepare clean compdb
 
-TARGETS = $(BUILDDIR)/bin/quake
+TARGETS = $(BUILD_DIR)/bin/quake
 targets: $(TARGETS)
 
 prepare:
-	mkdir -p $(BUILDDIR)/bin
+	mkdir -p $(BUILD_DIR)/bin
 
 clean:
 	rm -f compile_commands.json
-	rm -rf $(BUILDDIR)
+	rm -rf $(BUILD_DIR)
 
 compdb:
 	bear -- make clean
@@ -40,288 +34,288 @@ compdb:
 #############################################################################
 
 OBJS = \
-	$(BUILDDIR)/cl_demo.o \
-	$(BUILDDIR)/cl_input.o \
-	$(BUILDDIR)/cl_main.o \
-	$(BUILDDIR)/cl_parse.o \
-	$(BUILDDIR)/cl_tent.o \
-	$(BUILDDIR)/chase.o \
-	$(BUILDDIR)/cmd.o \
-	$(BUILDDIR)/common.o \
-	$(BUILDDIR)/console.o \
-	$(BUILDDIR)/crc.o \
-	$(BUILDDIR)/cvar.o \
-	$(BUILDDIR)/draw.o \
-	$(BUILDDIR)/d_edge.o \
-	$(BUILDDIR)/d_fill.o \
-	$(BUILDDIR)/d_init.o \
-	$(BUILDDIR)/d_modech.o \
-	$(BUILDDIR)/d_part.o \
-	$(BUILDDIR)/d_polyse.o \
-	$(BUILDDIR)/d_scan.o \
-	$(BUILDDIR)/d_sky.o \
-	$(BUILDDIR)/d_sprite.o \
-	$(BUILDDIR)/d_surf.o \
-	$(BUILDDIR)/d_vars.o \
-	$(BUILDDIR)/d_zpoint.o \
-	$(BUILDDIR)/host.o \
-	$(BUILDDIR)/host_cmd.o \
-	$(BUILDDIR)/keys.o \
-	$(BUILDDIR)/menu.o \
-	$(BUILDDIR)/mathlib.o \
-	$(BUILDDIR)/model.o \
-	$(BUILDDIR)/net_dgrm.o \
-	$(BUILDDIR)/net_loop.o \
-	$(BUILDDIR)/net_main.o \
-	$(BUILDDIR)/net_vcr.o \
-	$(BUILDDIR)/net_udp.o \
-	$(BUILDDIR)/net_bsd.o \
-	$(BUILDDIR)/nonintel.o \
-	$(BUILDDIR)/pr_cmds.o \
-	$(BUILDDIR)/pr_edict.o \
-	$(BUILDDIR)/pr_exec.o \
-	$(BUILDDIR)/r_aclip.o \
-	$(BUILDDIR)/r_alias.o \
-	$(BUILDDIR)/r_bsp.o \
-	$(BUILDDIR)/r_light.o \
-	$(BUILDDIR)/r_draw.o \
-	$(BUILDDIR)/r_efrag.o \
-	$(BUILDDIR)/r_edge.o \
-	$(BUILDDIR)/r_misc.o \
-	$(BUILDDIR)/r_main.o \
-	$(BUILDDIR)/r_sky.o \
-	$(BUILDDIR)/r_sprite.o \
-	$(BUILDDIR)/r_surf.o \
-	$(BUILDDIR)/r_part.o \
-	$(BUILDDIR)/r_vars.o \
-	$(BUILDDIR)/screen.o \
-	$(BUILDDIR)/sbar.o \
-	$(BUILDDIR)/sv_main.o \
-	$(BUILDDIR)/sv_phys.o \
-	$(BUILDDIR)/sv_move.o \
-	$(BUILDDIR)/sv_user.o \
-	$(BUILDDIR)/zone.o	\
-	$(BUILDDIR)/view.o	\
-	$(BUILDDIR)/wad.o \
-	$(BUILDDIR)/world.o \
-	$(BUILDDIR)/cd_null.o \
-	$(BUILDDIR)/sys_null.o \
-	$(BUILDDIR)/vid_null.o \
-	$(BUILDDIR)/in_null.o \
-	$(BUILDDIR)/snd_null.o \
+	$(BUILD_DIR)/cl_demo.o \
+	$(BUILD_DIR)/cl_input.o \
+	$(BUILD_DIR)/cl_main.o \
+	$(BUILD_DIR)/cl_parse.o \
+	$(BUILD_DIR)/cl_tent.o \
+	$(BUILD_DIR)/chase.o \
+	$(BUILD_DIR)/cmd.o \
+	$(BUILD_DIR)/common.o \
+	$(BUILD_DIR)/console.o \
+	$(BUILD_DIR)/crc.o \
+	$(BUILD_DIR)/cvar.o \
+	$(BUILD_DIR)/draw.o \
+	$(BUILD_DIR)/d_edge.o \
+	$(BUILD_DIR)/d_fill.o \
+	$(BUILD_DIR)/d_init.o \
+	$(BUILD_DIR)/d_modech.o \
+	$(BUILD_DIR)/d_part.o \
+	$(BUILD_DIR)/d_polyse.o \
+	$(BUILD_DIR)/d_scan.o \
+	$(BUILD_DIR)/d_sky.o \
+	$(BUILD_DIR)/d_sprite.o \
+	$(BUILD_DIR)/d_surf.o \
+	$(BUILD_DIR)/d_vars.o \
+	$(BUILD_DIR)/d_zpoint.o \
+	$(BUILD_DIR)/host.o \
+	$(BUILD_DIR)/host_cmd.o \
+	$(BUILD_DIR)/keys.o \
+	$(BUILD_DIR)/menu.o \
+	$(BUILD_DIR)/mathlib.o \
+	$(BUILD_DIR)/model.o \
+	$(BUILD_DIR)/net_dgrm.o \
+	$(BUILD_DIR)/net_loop.o \
+	$(BUILD_DIR)/net_main.o \
+	$(BUILD_DIR)/net_vcr.o \
+	$(BUILD_DIR)/net_udp.o \
+	$(BUILD_DIR)/net_bsd.o \
+	$(BUILD_DIR)/nonintel.o \
+	$(BUILD_DIR)/pr_cmds.o \
+	$(BUILD_DIR)/pr_edict.o \
+	$(BUILD_DIR)/pr_exec.o \
+	$(BUILD_DIR)/r_aclip.o \
+	$(BUILD_DIR)/r_alias.o \
+	$(BUILD_DIR)/r_bsp.o \
+	$(BUILD_DIR)/r_light.o \
+	$(BUILD_DIR)/r_draw.o \
+	$(BUILD_DIR)/r_efrag.o \
+	$(BUILD_DIR)/r_edge.o \
+	$(BUILD_DIR)/r_misc.o \
+	$(BUILD_DIR)/r_main.o \
+	$(BUILD_DIR)/r_sky.o \
+	$(BUILD_DIR)/r_sprite.o \
+	$(BUILD_DIR)/r_surf.o \
+	$(BUILD_DIR)/r_part.o \
+	$(BUILD_DIR)/r_vars.o \
+	$(BUILD_DIR)/screen.o \
+	$(BUILD_DIR)/sbar.o \
+	$(BUILD_DIR)/sv_main.o \
+	$(BUILD_DIR)/sv_phys.o \
+	$(BUILD_DIR)/sv_move.o \
+	$(BUILD_DIR)/sv_user.o \
+	$(BUILD_DIR)/zone.o	\
+	$(BUILD_DIR)/view.o	\
+	$(BUILD_DIR)/wad.o \
+	$(BUILD_DIR)/world.o \
+	$(BUILD_DIR)/cd_null.o \
+	$(BUILD_DIR)/sys_null.o \
+	$(BUILD_DIR)/vid_null.o \
+	$(BUILD_DIR)/in_null.o \
+	$(BUILD_DIR)/snd_null.o \
 
-#	$(BUILDDIR)/math.o
+#	$(BUILD_DIR)/math.o
 
-$(BUILDDIR)/bin/quake : $(OBJS) | prepare
+$(BUILD_DIR)/bin/quake : $(OBJS) | prepare
 	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LDLIBS)
 
 ####
 
 $(OBJS): | prepare
 
-$(BUILDDIR)/cl_demo.o :  $(MOUNT_DIR)/cl_demo.c
+$(BUILD_DIR)/cl_demo.o :  $(MOUNT_DIR)/cl_demo.c
 	$(DO_CC)
 
-$(BUILDDIR)/cl_input.o : $(MOUNT_DIR)/cl_input.c
+$(BUILD_DIR)/cl_input.o : $(MOUNT_DIR)/cl_input.c
 	$(DO_CC)
 
-$(BUILDDIR)/cl_main.o :  $(MOUNT_DIR)/cl_main.c
+$(BUILD_DIR)/cl_main.o :  $(MOUNT_DIR)/cl_main.c
 	$(DO_CC)
 
-$(BUILDDIR)/cl_parse.o : $(MOUNT_DIR)/cl_parse.c
+$(BUILD_DIR)/cl_parse.o : $(MOUNT_DIR)/cl_parse.c
 	$(DO_CC)
 
-$(BUILDDIR)/cl_tent.o :  $(MOUNT_DIR)/cl_tent.c
+$(BUILD_DIR)/cl_tent.o :  $(MOUNT_DIR)/cl_tent.c
 	$(DO_CC)
 
-$(BUILDDIR)/chase.o :    $(MOUNT_DIR)/chase.c
+$(BUILD_DIR)/chase.o :    $(MOUNT_DIR)/chase.c
 	$(DO_CC)
 
-$(BUILDDIR)/cmd.o :      $(MOUNT_DIR)/cmd.c
+$(BUILD_DIR)/cmd.o :      $(MOUNT_DIR)/cmd.c
 	$(DO_CC)
 
-$(BUILDDIR)/common.o :   $(MOUNT_DIR)/common.c
+$(BUILD_DIR)/common.o :   $(MOUNT_DIR)/common.c
 	$(DO_CC)
 
-$(BUILDDIR)/console.o :  $(MOUNT_DIR)/console.c
+$(BUILD_DIR)/console.o :  $(MOUNT_DIR)/console.c
 	$(DO_CC)
 
-$(BUILDDIR)/crc.o :      $(MOUNT_DIR)/crc.c
+$(BUILD_DIR)/crc.o :      $(MOUNT_DIR)/crc.c
 	$(DO_CC)
 
-$(BUILDDIR)/cvar.o :     $(MOUNT_DIR)/cvar.c
+$(BUILD_DIR)/cvar.o :     $(MOUNT_DIR)/cvar.c
 	$(DO_CC)
 
-$(BUILDDIR)/draw.o :     $(MOUNT_DIR)/draw.c
+$(BUILD_DIR)/draw.o :     $(MOUNT_DIR)/draw.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_edge.o :   $(MOUNT_DIR)/d_edge.c
+$(BUILD_DIR)/d_edge.o :   $(MOUNT_DIR)/d_edge.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_fill.o :   $(MOUNT_DIR)/d_fill.c
+$(BUILD_DIR)/d_fill.o :   $(MOUNT_DIR)/d_fill.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_init.o :   $(MOUNT_DIR)/d_init.c
+$(BUILD_DIR)/d_init.o :   $(MOUNT_DIR)/d_init.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_modech.o : $(MOUNT_DIR)/d_modech.c
+$(BUILD_DIR)/d_modech.o : $(MOUNT_DIR)/d_modech.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_part.o :   $(MOUNT_DIR)/d_part.c
+$(BUILD_DIR)/d_part.o :   $(MOUNT_DIR)/d_part.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_polyse.o : $(MOUNT_DIR)/d_polyse.c
+$(BUILD_DIR)/d_polyse.o : $(MOUNT_DIR)/d_polyse.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_scan.o :   $(MOUNT_DIR)/d_scan.c
+$(BUILD_DIR)/d_scan.o :   $(MOUNT_DIR)/d_scan.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_sky.o :    $(MOUNT_DIR)/d_sky.c
+$(BUILD_DIR)/d_sky.o :    $(MOUNT_DIR)/d_sky.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_sprite.o : $(MOUNT_DIR)/d_sprite.c
+$(BUILD_DIR)/d_sprite.o : $(MOUNT_DIR)/d_sprite.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_surf.o :   $(MOUNT_DIR)/d_surf.c
+$(BUILD_DIR)/d_surf.o :   $(MOUNT_DIR)/d_surf.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_vars.o :   $(MOUNT_DIR)/d_vars.c
+$(BUILD_DIR)/d_vars.o :   $(MOUNT_DIR)/d_vars.c
 	$(DO_CC)
 
-$(BUILDDIR)/d_zpoint.o : $(MOUNT_DIR)/d_zpoint.c
+$(BUILD_DIR)/d_zpoint.o : $(MOUNT_DIR)/d_zpoint.c
 	$(DO_CC)
 
-$(BUILDDIR)/host.o :     $(MOUNT_DIR)/host.c
+$(BUILD_DIR)/host.o :     $(MOUNT_DIR)/host.c
 	$(DO_CC)
 
-$(BUILDDIR)/host_cmd.o : $(MOUNT_DIR)/host_cmd.c
+$(BUILD_DIR)/host_cmd.o : $(MOUNT_DIR)/host_cmd.c
 	$(DO_CC)
 
-$(BUILDDIR)/keys.o :     $(MOUNT_DIR)/keys.c
+$(BUILD_DIR)/keys.o :     $(MOUNT_DIR)/keys.c
 	$(DO_CC)
 
-$(BUILDDIR)/menu.o :     $(MOUNT_DIR)/menu.c
+$(BUILD_DIR)/menu.o :     $(MOUNT_DIR)/menu.c
 	$(DO_CC)
 
-$(BUILDDIR)/mathlib.o :  $(MOUNT_DIR)/mathlib.c
+$(BUILD_DIR)/mathlib.o :  $(MOUNT_DIR)/mathlib.c
 	$(DO_CC)
 
-$(BUILDDIR)/model.o :    $(MOUNT_DIR)/model.c
+$(BUILD_DIR)/model.o :    $(MOUNT_DIR)/model.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_dgrm.o : $(MOUNT_DIR)/net_dgrm.c
+$(BUILD_DIR)/net_dgrm.o : $(MOUNT_DIR)/net_dgrm.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_loop.o : $(MOUNT_DIR)/net_loop.c
+$(BUILD_DIR)/net_loop.o : $(MOUNT_DIR)/net_loop.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_main.o : $(MOUNT_DIR)/net_main.c
+$(BUILD_DIR)/net_main.o : $(MOUNT_DIR)/net_main.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_vcr.o :  $(MOUNT_DIR)/net_vcr.c
+$(BUILD_DIR)/net_vcr.o :  $(MOUNT_DIR)/net_vcr.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_udp.o :  $(MOUNT_DIR)/net_udp.c
+$(BUILD_DIR)/net_udp.o :  $(MOUNT_DIR)/net_udp.c
 	$(DO_CC)
 
-$(BUILDDIR)/net_bsd.o :  $(MOUNT_DIR)/net_bsd.c
+$(BUILD_DIR)/net_bsd.o :  $(MOUNT_DIR)/net_bsd.c
 	$(DO_CC)
 
-$(BUILDDIR)/nonintel.o : $(MOUNT_DIR)/nonintel.c
+$(BUILD_DIR)/nonintel.o : $(MOUNT_DIR)/nonintel.c
 	$(DO_CC)
 
-$(BUILDDIR)/pr_cmds.o :  $(MOUNT_DIR)/pr_cmds.c
+$(BUILD_DIR)/pr_cmds.o :  $(MOUNT_DIR)/pr_cmds.c
 	$(DO_CC)
 
-$(BUILDDIR)/pr_edict.o : $(MOUNT_DIR)/pr_edict.c
+$(BUILD_DIR)/pr_edict.o : $(MOUNT_DIR)/pr_edict.c
 	$(DO_CC)
 
-$(BUILDDIR)/pr_exec.o :  $(MOUNT_DIR)/pr_exec.c
+$(BUILD_DIR)/pr_exec.o :  $(MOUNT_DIR)/pr_exec.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_aclip.o :  $(MOUNT_DIR)/r_aclip.c
+$(BUILD_DIR)/r_aclip.o :  $(MOUNT_DIR)/r_aclip.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_alias.o :  $(MOUNT_DIR)/r_alias.c
+$(BUILD_DIR)/r_alias.o :  $(MOUNT_DIR)/r_alias.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_bsp.o :    $(MOUNT_DIR)/r_bsp.c
+$(BUILD_DIR)/r_bsp.o :    $(MOUNT_DIR)/r_bsp.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_light.o :  $(MOUNT_DIR)/r_light.c
+$(BUILD_DIR)/r_light.o :  $(MOUNT_DIR)/r_light.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_draw.o :   $(MOUNT_DIR)/r_draw.c
+$(BUILD_DIR)/r_draw.o :   $(MOUNT_DIR)/r_draw.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_efrag.o :  $(MOUNT_DIR)/r_efrag.c
+$(BUILD_DIR)/r_efrag.o :  $(MOUNT_DIR)/r_efrag.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_edge.o :   $(MOUNT_DIR)/r_edge.c
+$(BUILD_DIR)/r_edge.o :   $(MOUNT_DIR)/r_edge.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_misc.o :   $(MOUNT_DIR)/r_misc.c
+$(BUILD_DIR)/r_misc.o :   $(MOUNT_DIR)/r_misc.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_main.o :   $(MOUNT_DIR)/r_main.c
+$(BUILD_DIR)/r_main.o :   $(MOUNT_DIR)/r_main.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_sky.o :    $(MOUNT_DIR)/r_sky.c
+$(BUILD_DIR)/r_sky.o :    $(MOUNT_DIR)/r_sky.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_sprite.o : $(MOUNT_DIR)/r_sprite.c
+$(BUILD_DIR)/r_sprite.o : $(MOUNT_DIR)/r_sprite.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_surf.o :   $(MOUNT_DIR)/r_surf.c
+$(BUILD_DIR)/r_surf.o :   $(MOUNT_DIR)/r_surf.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_part.o :   $(MOUNT_DIR)/r_part.c
+$(BUILD_DIR)/r_part.o :   $(MOUNT_DIR)/r_part.c
 	$(DO_CC)
 
-$(BUILDDIR)/r_vars.o :   $(MOUNT_DIR)/r_vars.c
+$(BUILD_DIR)/r_vars.o :   $(MOUNT_DIR)/r_vars.c
 	$(DO_CC)
 
-$(BUILDDIR)/screen.o :   $(MOUNT_DIR)/screen.c
+$(BUILD_DIR)/screen.o :   $(MOUNT_DIR)/screen.c
 	$(DO_CC)
 
-$(BUILDDIR)/sbar.o :     $(MOUNT_DIR)/sbar.c
+$(BUILD_DIR)/sbar.o :     $(MOUNT_DIR)/sbar.c
 	$(DO_CC)
 
-$(BUILDDIR)/sv_main.o :  $(MOUNT_DIR)/sv_main.c
+$(BUILD_DIR)/sv_main.o :  $(MOUNT_DIR)/sv_main.c
 	$(DO_CC)
 
-$(BUILDDIR)/sv_phys.o :  $(MOUNT_DIR)/sv_phys.c
+$(BUILD_DIR)/sv_phys.o :  $(MOUNT_DIR)/sv_phys.c
 	$(DO_CC)
 
-$(BUILDDIR)/sv_move.o :  $(MOUNT_DIR)/sv_move.c
+$(BUILD_DIR)/sv_move.o :  $(MOUNT_DIR)/sv_move.c
 	$(DO_CC)
 
-$(BUILDDIR)/sv_user.o :  $(MOUNT_DIR)/sv_user.c
+$(BUILD_DIR)/sv_user.o :  $(MOUNT_DIR)/sv_user.c
 	$(DO_CC)
 
-$(BUILDDIR)/zone.o	:   $(MOUNT_DIR)/zone.c
+$(BUILD_DIR)/zone.o	:   $(MOUNT_DIR)/zone.c
 	$(DO_CC)
 
-$(BUILDDIR)/view.o	:   $(MOUNT_DIR)/view.c
+$(BUILD_DIR)/view.o	:   $(MOUNT_DIR)/view.c
 	$(DO_CC)
 
-$(BUILDDIR)/wad.o :      $(MOUNT_DIR)/wad.c
+$(BUILD_DIR)/wad.o :      $(MOUNT_DIR)/wad.c
 	$(DO_CC)
 
-$(BUILDDIR)/world.o :    $(MOUNT_DIR)/world.c
+$(BUILD_DIR)/world.o :    $(MOUNT_DIR)/world.c
 	$(DO_CC)
 
-$(BUILDDIR)/cd_null.o : $(MOUNT_DIR)/cd_null.c
+$(BUILD_DIR)/cd_null.o : $(MOUNT_DIR)/cd_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/sys_null.o :$(MOUNT_DIR)/sys_null.c
+$(BUILD_DIR)/sys_null.o :$(MOUNT_DIR)/sys_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/vid_null.o: $(MOUNT_DIR)/vid_null.c
+$(BUILD_DIR)/vid_null.o: $(MOUNT_DIR)/vid_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/in_null.o: $(MOUNT_DIR)/in_null.c
+$(BUILD_DIR)/in_null.o: $(MOUNT_DIR)/in_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/snd_null.o :$(MOUNT_DIR)/snd_null.c
+$(BUILD_DIR)/snd_null.o :$(MOUNT_DIR)/snd_null.c
 	$(DO_CC)
