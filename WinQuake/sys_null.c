@@ -198,10 +198,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     Sys_Error("Couldn't initialize SDL: %s", SDL_GetError());
   }
 
-  if (!SDL_CreateWindow("Quake Port", 320, 200, 0)) {
-    Sys_Error("Failed to create window: %s", SDL_GetError());
-  }
-
   // Quake setup
   isDedicated = false; // TODO, PORT
 
