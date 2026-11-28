@@ -168,9 +168,14 @@ double Sys_FloatTime(void) {
   return SDL_NS_TO_SECONDS(ticks);
 }
 
-char *Sys_ConsoleInput(void) { return NULL; }
+char *Sys_ConsoleInput(void) {
+  // Seems to be used for non-ingame console input, we don't have that
+  return NULL;
+}
 
-void Sys_Sleep(void) {}
+void Sys_Sleep(void) {
+  // Doesn't seem to be used anywhere?
+}
 
 void Sys_SendKeyEvents(void) {
   // Called as a place to read keyboard events and create key_events
@@ -178,9 +183,15 @@ void Sys_SendKeyEvents(void) {
   // glquake for linux handles key events outside this too.
 }
 
-void Sys_HighFPPrecision(void) {}
+void Sys_HighFPPrecision(void) {
+  // Let's assume modern systems are fast enough not to switch between
+  // floating point precission modes
+}
 
-void Sys_LowFPPrecision(void) {}
+void Sys_LowFPPrecision(void) {
+  // Let's assume modern systems are fast enough not to switch between
+  // floating point precission modes
+}
 
 //=============================================================================
 // instead of int main(int argc, char *argv[]) we are using the SDL3 callbacks
