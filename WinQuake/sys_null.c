@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_video.h>
+#include <SDL3_mixer/SDL_mixer.h>
 
 qboolean isDedicated;
 
@@ -212,8 +213,12 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
   // SDL setup
   SDL_SetAppMetadata("Quake Port", "0.0.1", "com.example.quake");
 
-  if (!SDL_Init(SDL_INIT_VIDEO)) {
+  if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
     Sys_Error("Couldn't initialize SDL: %s", SDL_GetError());
+  }
+
+  if (!MIX_Init()) {
+    Sys_Error("Couldn't initialize SDL_mixer: %s", SDL_GetError());
   }
 
   // Quake setup
