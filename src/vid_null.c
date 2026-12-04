@@ -21,63 +21,106 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "quakedef.h"
 #include <SDL3/SDL.h>
-
-#include "d_local.h"
+#include <string.h>
 
 viddef_t vid; // global video state
 
-#define BASEWIDTH 320
-#define BASEHEIGHT 200
+#define BASEWIDTH 640
+#define BASEHEIGHT 400
 
 SDL_Window *vid_window = NULL;
-SDL_Surface *vid_surface = NULL;
-SDL_Palette *vid_palette = NULL;
+SDL_GLContext vid_gl_context = NULL;
 
-int vid_scale_prev = -1;
-cvar_t vid_scale = {"vid_scale", "2", true};
-
-short zbuffer[BASEWIDTH * BASEHEIGHT];
-byte surfcache[256 * 1024];
+cvar_t gl_ztrick = {"gl_ztrick", "1"};
 
 unsigned short d_8to16table[256];
 unsigned d_8to24table[256];
+unsigned char d_15to8table[65536];
 
-void VID_SetPalette(unsigned char *q_palette) {
-  SDL_Color colors[256];
-  for (unsigned int i = 0; i < 256; i++) {
-    colors[i].r = q_palette[i * 3 + 0];
-    colors[i].g = q_palette[i * 3 + 1];
-    colors[i].b = q_palette[i * 3 + 2];
-    colors[i].a = 255;
+const char *gl_vendor;
+const char *gl_renderer;
+const char *gl_version;
+const char *gl_extensions;
+
+qboolean is8bit = false;
+qboolean isPermedia = false;
+qboolean gl_mtexable = false;
+
+float gldepthmin, gldepthmax;
+
+int texture_extension_number = 1;
+int texture_mode = GL_LINEAR;
+
+void VID_SetPalette(unsigned char *palette) {
+  // Copied from original gl_vidlinux
+  byte *pal;
+  unsigned r, g, b;
+  unsigned v;
+  int r1, g1, b1;
+  int j, k, l, m;
+  unsigned short i;
+  unsigned *table;
+  FILE *f;
+  char s[255];
+  int dist, bestdist;
+  static qboolean palflag = false;
+
+  //
+  // 8 8 8 encoding
+  //
+  pal = palette;
+  table = d_8to24table;
+  for (i = 0; i < 256; i++) {
+    r = pal[0];
+    g = pal[1];
+    b = pal[2];
+    pal += 3;
+
+    v = (255 << 24) + (r << 0) + (g << 8) + (b << 16);
+    *table++ = v;
   }
+  d_8to24table[255] &= 0xffffff; // 255 is transparent
 
-  SDL_SetPaletteColors(vid_palette, colors, 0, 256);
+  // JACK: 3D distance calcs - k is last closest, l is the distance.
+  for (i = 0; i < (1 << 15); i++) {
+    /* Maps
+    000000000000000
+    000000000011111 = Red  = 0x1F
+    000001111100000 = Blue = 0x03E0
+    111110000000000 = Grn  = 0x7C00
+    */
+    r = ((i & 0x1F) << 3) + 4;
+    g = ((i & 0x03E0) >> 2) + 4;
+    b = ((i & 0x7C00) >> 7) + 4;
+    pal = (unsigned char *)d_8to24table;
+    for (v = 0, k = 0, bestdist = 10000 * 10000; v < 256; v++, pal += 4) {
+      r1 = (int)r - (int)pal[0];
+      g1 = (int)g - (int)pal[1];
+      b1 = (int)b - (int)pal[2];
+      dist = (r1 * r1) + (g1 * g1) + (b1 * b1);
+      if (dist < bestdist) {
+        k = v;
+        bestdist = dist;
+      }
+    }
+    d_15to8table[i] = k;
+  }
 }
 
 void VID_ShiftPalette(unsigned char *palette) { VID_SetPalette(palette); }
 
+void GL_Init(void);
 void VID_Init(unsigned char *palette) {
   unsigned width = BASEWIDTH;
   unsigned height = BASEHEIGHT;
 
-  Cvar_RegisterVariable(&vid_scale);
-
-  vid_window = SDL_CreateWindow("Quake Port", width, height, 0);
+  SDL_WindowFlags win_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+  vid_window = SDL_CreateWindow("Quake Port", width, height, win_flags);
   if (!vid_window) {
     Sys_Error("VID: Failed to create sdl window: %s", SDL_GetError());
   }
 
-  vid_palette = SDL_CreatePalette(256);
-  if (!vid_palette) {
-    Sys_Error("VID: Failed to create sdl surface: %s", SDL_GetError());
-  }
-
-  vid_surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_INDEX8);
-  if (!vid_surface) {
-    Sys_Error("VID: Failed to create sdl surface: %s", SDL_GetError());
-  }
-  SDL_SetSurfacePalette(vid_surface, vid_palette);
-  SDL_SetSurfaceBlendMode(vid_surface, SDL_BLENDMODE_NONE);
+  vid_gl_context = SDL_GL_CreateContext(vid_window);
 
   vid.maxwarpwidth = vid.width = vid.conwidth = width;
   vid.maxwarpheight = vid.height = vid.conheight = height;
@@ -85,90 +128,61 @@ void VID_Init(unsigned char *palette) {
   vid.numpages = 1;
   vid.colormap = host_colormap;
   vid.fullbright = 256 - LittleLong(*((int *)vid.colormap + 2048));
-  vid.buffer = vid.conbuffer = vid_surface->pixels;
   vid.rowbytes = vid.conrowbytes = width;
 
-  d_pzbuffer = zbuffer;
-  D_InitCaches(surfcache, sizeof(surfcache));
+  GL_Init();
 
   VID_SetPalette(palette);
 }
 
-void VID_Shutdown(void) {
-  SDL_DestroySurface(vid_surface);
-  SDL_DestroyWindow(vid_window);
+void VID_Shutdown(void) { SDL_DestroyWindow(vid_window); }
+
+qboolean VID_Is8bit(void) { return is8bit; }
+
+void GL_Init(void) {
+  gl_vendor = glGetString(GL_VENDOR);
+  Con_Printf("GL_VENDOR: %s\n", gl_vendor);
+  gl_renderer = glGetString(GL_RENDERER);
+  Con_Printf("GL_RENDERER: %s\n", gl_renderer);
+
+  gl_version = glGetString(GL_VERSION);
+  Con_Printf("GL_VERSION: %s\n", gl_version);
+  gl_extensions = glGetString(GL_EXTENSIONS);
+  Con_Printf("GL_EXTENSIONS: %s\n", gl_extensions);
+
+  //	Con_Printf ("%s %s\n", gl_renderer, gl_version);
+
+  // TODO
+  //  CheckMultiTextureExtensions();
+
+  glClearColor(1, 0, 0, 0);
+  glCullFace(GL_FRONT);
+  glEnable(GL_TEXTURE_2D);
+
+  glEnable(GL_ALPHA_TEST);
+  glAlphaFunc(GL_GREATER, 0.666);
+
+  glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+  glShadeModel(GL_FLAT);
+
+  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 }
 
-void VID_Update(vrect_t *rects) {
-  if (!vid_surface || !vid_window)
-    return;
-
-  if (vid_scale_prev != vid_scale.value) {
-    if (vid_scale.value <= 0 || vid_scale.value > 4) {
-      vid_scale.value = 1;
-    }
-
-    vid_scale_prev = vid_scale.value;
-    int w = vid.width * vid_scale_prev;
-    int h = vid.height * vid_scale_prev;
-    SDL_SetWindowSize(vid_window, w, h);
-  }
-  SDL_Surface *win_surface = SDL_GetWindowSurface(vid_window);
-
-  vrect_t *q_rect = rects;
-  while (q_rect != NULL) {
-    SDL_Rect vid_rect;
-    vid_rect.x = q_rect->x;
-    vid_rect.y = q_rect->y;
-    vid_rect.w = q_rect->width;
-    vid_rect.h = q_rect->height;
-
-    SDL_Rect win_rect;
-    win_rect.x = q_rect->x;
-    win_rect.y = q_rect->y;
-    win_rect.w = q_rect->width * vid_scale_prev;
-    win_rect.h = q_rect->height * vid_scale_prev;
-
-    SDL_BlitSurfaceScaled(vid_surface, &vid_rect, win_surface, &win_rect,
-                          SDL_SCALEMODE_NEAREST);
-    q_rect = q_rect->pnext;
-  }
-
-  SDL_UpdateWindowSurface(vid_window);
+void GL_BeginRendering(int *x, int *y, int *width, int *height) {
+  *x = 0;
+  *y = 0;
+  *width = BASEWIDTH;
+  *height = BASEHEIGHT;
 }
 
-/*
-================
-D_BeginDirectRect
-================
-*/
-void D_BeginDirectRect(int x, int y, byte *pbitmap, int width, int height) {
-  if (!vid_surface)
-    return;
-
-  unsigned int screen_width = vid.width;
-  for (int dy = 0; dy < height; dy++) {
-    for (int dx = 0; dx < width; dx++) {
-      byte *pixels = vid_surface->pixels;
-      int px = x + dx;
-      int py = y + dy;
-      pixels[py * screen_width + px] = pbitmap[dy * width + dx];
-    }
-  }
-}
-
-/*
-================
-D_EndDirectRect
-================
-*/
-void D_EndDirectRect(int x, int y, int width, int height) {
-  vrect_t rects;
-  rects.x = x;
-  rects.y = y;
-  rects.width = width;
-  rects.height = height;
-  rects.pnext = NULL;
-
-  VID_Update(&rects);
+void GL_EndRendering(void) {
+  glFlush();
+  SDL_GL_SwapWindow(vid_window);
 }

@@ -5,9 +5,9 @@ BUILD_DIR=./build
 OBJS_DIR=$(BUILD_DIR)/objs
 
 CINCLUDES=$(shell pkg-config --cflags sdl3 sdl3-mixer)
-DO_CC=$(CC) $(CFLAGS) $(CINCLUDES) -o $@ -c $<
+DO_CC=$(CC) -DGLQUAKE $(CFLAGS) $(CINCLUDES) -o $@ -c $<
 
-LDFLAGS=-lm
+LDFLAGS=-lm -framework OpenGL
 LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer)
 
 #############################################################################
@@ -47,50 +47,34 @@ OBJS = \
 	$(OBJS_DIR)/console.o \
 	$(OBJS_DIR)/crc.o \
 	$(OBJS_DIR)/cvar.o \
-	$(OBJS_DIR)/draw.o \
-	$(OBJS_DIR)/d_edge.o \
-	$(OBJS_DIR)/d_fill.o \
-	$(OBJS_DIR)/d_init.o \
-	$(OBJS_DIR)/d_modech.o \
-	$(OBJS_DIR)/d_part.o \
-	$(OBJS_DIR)/d_polyse.o \
-	$(OBJS_DIR)/d_scan.o \
-	$(OBJS_DIR)/d_sky.o \
-	$(OBJS_DIR)/d_sprite.o \
-	$(OBJS_DIR)/d_surf.o \
-	$(OBJS_DIR)/d_vars.o \
-	$(OBJS_DIR)/d_zpoint.o \
+	\
+	$(OBJS_DIR)/gl_draw.o \
+	$(OBJS_DIR)/gl_mesh.o \
+	$(OBJS_DIR)/gl_model.o \
+	$(OBJS_DIR)/gl_refrag.o \
+	$(OBJS_DIR)/gl_rlight.o \
+	$(OBJS_DIR)/gl_rmain.o \
+	$(OBJS_DIR)/gl_rmisc.o \
+	$(OBJS_DIR)/gl_rsurf.o \
+	$(OBJS_DIR)/gl_screen.o \
+	$(OBJS_DIR)/gl_test.o \
+	$(OBJS_DIR)/gl_warp.o \
+	\
 	$(OBJS_DIR)/host.o \
 	$(OBJS_DIR)/host_cmd.o \
 	$(OBJS_DIR)/keys.o \
 	$(OBJS_DIR)/menu.o \
 	$(OBJS_DIR)/mathlib.o \
-	$(OBJS_DIR)/model.o \
 	$(OBJS_DIR)/net_dgrm.o \
 	$(OBJS_DIR)/net_loop.o \
 	$(OBJS_DIR)/net_main.o \
 	$(OBJS_DIR)/net_vcr.o \
 	$(OBJS_DIR)/net_udp.o \
 	$(OBJS_DIR)/net_bsd.o \
-	$(OBJS_DIR)/nonintel.o \
 	$(OBJS_DIR)/pr_cmds.o \
 	$(OBJS_DIR)/pr_edict.o \
 	$(OBJS_DIR)/pr_exec.o \
-	$(OBJS_DIR)/r_aclip.o \
-	$(OBJS_DIR)/r_alias.o \
-	$(OBJS_DIR)/r_bsp.o \
-	$(OBJS_DIR)/r_light.o \
-	$(OBJS_DIR)/r_draw.o \
-	$(OBJS_DIR)/r_efrag.o \
-	$(OBJS_DIR)/r_edge.o \
-	$(OBJS_DIR)/r_misc.o \
-	$(OBJS_DIR)/r_main.o \
-	$(OBJS_DIR)/r_sky.o \
-	$(OBJS_DIR)/r_sprite.o \
-	$(OBJS_DIR)/r_surf.o \
 	$(OBJS_DIR)/r_part.o \
-	$(OBJS_DIR)/r_vars.o \
-	$(OBJS_DIR)/screen.o \
 	$(OBJS_DIR)/sbar.o \
 	$(OBJS_DIR)/sv_main.o \
 	$(OBJS_DIR)/sv_phys.o \
