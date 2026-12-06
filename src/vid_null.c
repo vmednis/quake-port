@@ -20,6 +20,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // vid_null.c -- null video driver to aid porting efforts
 
 #include "quakedef.h"
+
 #include <SDL3/SDL.h>
 #include <string.h>
 
@@ -31,7 +32,8 @@ viddef_t vid; // global video state
 SDL_Window *vid_window = NULL;
 SDL_GLContext vid_gl_context = NULL;
 
-cvar_t gl_ztrick = {"gl_ztrick", "1"};
+cvar_t vid_measureframe = {"vid_measureframe", "0"};
+cvar_t gl_ztrick = {"gl_ztrick", "0"};
 
 unsigned short d_8to16table[256];
 unsigned d_8to24table[256];
@@ -130,6 +132,8 @@ void VID_Init(unsigned char *palette) {
   vid.fullbright = 256 - LittleLong(*((int *)vid.colormap + 2048));
   vid.rowbytes = vid.conrowbytes = width;
 
+  Cvar_RegisterVariable(&vid_measureframe);
+
   GL_Init();
 
   VID_SetPalette(palette);
@@ -153,7 +157,7 @@ void GL_Init(void) {
   //	Con_Printf ("%s %s\n", gl_renderer, gl_version);
 
   // TODO
-  //  CheckMultiTextureExtensions();
+  // CheckMultiTextureExtensions();
 
   glClearColor(1, 0, 0, 0);
   glCullFace(GL_FRONT);
@@ -175,14 +179,29 @@ void GL_Init(void) {
   glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 }
 
+double frameStartTime = 0.0;
+double frameTimeAcc = 0.0;
+unsigned int frameCount = 0;
 void GL_BeginRendering(int *x, int *y, int *width, int *height) {
+  frameStartTime = Sys_FloatTime();
   *x = 0;
   *y = 0;
-  *width = BASEWIDTH;
-  *height = BASEHEIGHT;
+  SDL_GetWindowSize(vid_window, width, height);
 }
 
 void GL_EndRendering(void) {
   glFlush();
   SDL_GL_SwapWindow(vid_window);
+
+  double frameEndTime = Sys_FloatTime();
+  frameTimeAcc += frameEndTime - frameStartTime;
+  frameCount++;
+  if (frameCount > 72 * 3) {
+    double frameTimeAvg = frameTimeAcc / frameCount;
+    if (vid_measureframe.value > 0.0) {
+      Sys_Printf("VID: Average Frame Time: %.3fms", frameTimeAvg * 1000);
+    }
+    frameTimeAcc = 0.0;
+    frameCount = 0;
+  }
 }
