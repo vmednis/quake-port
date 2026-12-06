@@ -66,8 +66,8 @@ void Chase_Update(void) {
 
   // calc exact destination
   for (i = 0; i < 3; i++)
-    chase_dest[i] = r_refdef.vieworg[i] - forward[i] * chase_back.value -
-                    right[i] * chase_right.value;
+    chase_dest[i] =
+        r_refdef.vieworg[i] - forward[i] * chase_back.value - right[i] * chase_right.value;
   chase_dest[2] = r_refdef.vieworg[2] + chase_up.value;
 
   // find the spot the player is looking at

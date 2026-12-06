@@ -283,13 +283,12 @@ typedef struct {
   int minimize, maximize;
 } glmode_t;
 
-glmode_t modes[] = {
-    {"GL_NEAREST", GL_NEAREST, GL_NEAREST},
-    {"GL_LINEAR", GL_LINEAR, GL_LINEAR},
-    {"GL_NEAREST_MIPMAP_NEAREST", GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST},
-    {"GL_LINEAR_MIPMAP_NEAREST", GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR},
-    {"GL_NEAREST_MIPMAP_LINEAR", GL_NEAREST_MIPMAP_LINEAR, GL_NEAREST},
-    {"GL_LINEAR_MIPMAP_LINEAR", GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR}};
+glmode_t modes[] = {{"GL_NEAREST", GL_NEAREST, GL_NEAREST},
+                    {"GL_LINEAR", GL_LINEAR, GL_LINEAR},
+                    {"GL_NEAREST_MIPMAP_NEAREST", GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST},
+                    {"GL_LINEAR_MIPMAP_NEAREST", GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR},
+                    {"GL_NEAREST_MIPMAP_LINEAR", GL_NEAREST_MIPMAP_LINEAR, GL_NEAREST},
+                    {"GL_LINEAR_MIPMAP_LINEAR", GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR}};
 
 /*
 ===============
@@ -353,8 +352,7 @@ void Draw_Init(void) {
   Cvar_RegisterVariable(&gl_picmip);
 
   // 3dfx can only handle 256 wide textures
-  if (!Q_strncasecmp((char *)gl_renderer, "3dfx", 4) ||
-      strstr((char *)gl_renderer, "Glide"))
+  if (!Q_strncasecmp((char *)gl_renderer, "3dfx", 4) || strstr((char *)gl_renderer, "Glide"))
     Cvar_Set("gl_max_size", "256");
 
   Cmd_AddCommand("gl_texturemode", &Draw_TextureMode_f);
@@ -380,8 +378,8 @@ void Draw_Init(void) {
 
   // hack the version number directly into the pic
 #if defined(__linux__)
-  sprintf(ver, "(Linux %2.2f, gl %4.2f) %4.2f", (float)LINUX_VERSION,
-          (float)GLQUAKE_VERSION, (float)VERSION);
+  sprintf(ver, "(Linux %2.2f, gl %4.2f) %4.2f", (float)LINUX_VERSION, (float)GLQUAKE_VERSION,
+          (float)VERSION);
 #else
   sprintf(ver, "(gl %4.2f) %4.2f", (float)GLQUAKE_VERSION, (float)VERSION);
 #endif
@@ -429,8 +427,7 @@ void Draw_Init(void) {
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
   gl = (glpic_t *)conback->data;
-  gl->texnum = GL_LoadTexture("conback", conback->width, conback->height,
-                              ncdata, false, false);
+  gl->texnum = GL_LoadTexture("conback", conback->width, conback->height, ncdata, false, false);
   gl->sl = 0;
   gl->sh = 1;
   gl->tl = 0;
@@ -635,8 +632,7 @@ void Draw_TransPicTranslate(int x, int y, qpic_t *pic, byte *translation) {
     }
   }
 
-  glTexImage2D(GL_TEXTURE_2D, 0, gl_alpha_format, 64, 64, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, trans);
+  glTexImage2D(GL_TEXTURE_2D, 0, gl_alpha_format, 64, 64, 0, GL_RGBA, GL_UNSIGNED_BYTE, trans);
 
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -820,8 +816,8 @@ int GL_FindTexture(char *identifier) {
 GL_ResampleTexture
 ================
 */
-void GL_ResampleTexture(unsigned *in, int inwidth, int inheight, unsigned *out,
-                        int outwidth, int outheight) {
+void GL_ResampleTexture(unsigned *in, int inwidth, int inheight, unsigned *out, int outwidth,
+                        int outheight) {
   int i, j;
   unsigned *inrow;
   unsigned frac, fracstep;
@@ -848,8 +844,8 @@ void GL_ResampleTexture(unsigned *in, int inwidth, int inheight, unsigned *out,
 GL_Resample8BitTexture -- JACK
 ================
 */
-void GL_Resample8BitTexture(unsigned char *in, int inwidth, int inheight,
-                            unsigned char *out, int outwidth, int outheight) {
+void GL_Resample8BitTexture(unsigned char *in, int inwidth, int inheight, unsigned char *out,
+                            int outwidth, int outheight) {
   int i, j;
   unsigned char *inrow;
   unsigned frac, fracstep;
@@ -934,8 +930,7 @@ void GL_MipMap8Bit(byte *in, int width, int height) {
 GL_Upload32
 ===============
 */
-void GL_Upload32(unsigned *data, int width, int height, qboolean mipmap,
-                 qboolean alpha) {
+void GL_Upload32(unsigned *data, int width, int height, qboolean mipmap, qboolean alpha) {
   int samples;
   static unsigned scaled[1024 * 512]; // [512*256];
   int scaled_width, scaled_height;
@@ -974,17 +969,16 @@ void GL_Upload32(unsigned *data, int width, int height, qboolean mipmap,
 
   if (scaled_width == width && scaled_height == height) {
     if (!mipmap) {
-      glTexImage2D(GL_TEXTURE_2D, 0, samples, scaled_width, scaled_height, 0,
-                   GL_RGBA, GL_UNSIGNED_BYTE, data);
+      glTexImage2D(GL_TEXTURE_2D, 0, samples, scaled_width, scaled_height, 0, GL_RGBA,
+                   GL_UNSIGNED_BYTE, data);
       goto done;
     }
     memcpy(scaled, data, width * height * 4);
   } else
-    GL_ResampleTexture(data, width, height, scaled, scaled_width,
-                       scaled_height);
+    GL_ResampleTexture(data, width, height, scaled, scaled_width, scaled_height);
 
-  glTexImage2D(GL_TEXTURE_2D, 0, samples, scaled_width, scaled_height, 0,
-               GL_RGBA, GL_UNSIGNED_BYTE, scaled);
+  glTexImage2D(GL_TEXTURE_2D, 0, samples, scaled_width, scaled_height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+               scaled);
   if (mipmap) {
     int miplevel;
 
@@ -998,8 +992,8 @@ void GL_Upload32(unsigned *data, int width, int height, qboolean mipmap,
       if (scaled_height < 1)
         scaled_height = 1;
       miplevel++;
-      glTexImage2D(GL_TEXTURE_2D, miplevel, samples, scaled_width,
-                   scaled_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, scaled);
+      glTexImage2D(GL_TEXTURE_2D, miplevel, samples, scaled_width, scaled_height, 0, GL_RGBA,
+                   GL_UNSIGNED_BYTE, scaled);
     }
   }
 done:;
@@ -1014,8 +1008,7 @@ done:;
   }
 }
 
-void GL_Upload8_EXT(byte *data, int width, int height, qboolean mipmap,
-                    qboolean alpha) {
+void GL_Upload8_EXT(byte *data, int width, int height, qboolean mipmap, qboolean alpha) {
   int i, s;
   qboolean noalpha;
   int p;
@@ -1059,17 +1052,16 @@ void GL_Upload8_EXT(byte *data, int width, int height, qboolean mipmap,
 
   if (scaled_width == width && scaled_height == height) {
     if (!mipmap) {
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, scaled_width,
-                   scaled_height, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, data);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, scaled_width, scaled_height, 0,
+                   GL_COLOR_INDEX, GL_UNSIGNED_BYTE, data);
       goto done;
     }
     memcpy(scaled, data, width * height);
   } else
-    GL_Resample8BitTexture(data, width, height, scaled, scaled_width,
-                           scaled_height);
+    GL_Resample8BitTexture(data, width, height, scaled, scaled_width, scaled_height);
 
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, scaled_width,
-               scaled_height, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, scaled);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, scaled_width, scaled_height, 0,
+               GL_COLOR_INDEX, GL_UNSIGNED_BYTE, scaled);
   if (mipmap) {
     int miplevel;
 
@@ -1083,8 +1075,8 @@ void GL_Upload8_EXT(byte *data, int width, int height, qboolean mipmap,
       if (scaled_height < 1)
         scaled_height = 1;
       miplevel++;
-      glTexImage2D(GL_TEXTURE_2D, miplevel, GL_COLOR_INDEX8_EXT, scaled_width,
-                   scaled_height, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, scaled);
+      glTexImage2D(GL_TEXTURE_2D, miplevel, GL_COLOR_INDEX8_EXT, scaled_width, scaled_height, 0,
+                   GL_COLOR_INDEX, GL_UNSIGNED_BYTE, scaled);
     }
   }
 done:;
@@ -1103,8 +1095,7 @@ done:;
 GL_Upload8
 ===============
 */
-void GL_Upload8(byte *data, int width, int height, qboolean mipmap,
-                qboolean alpha) {
+void GL_Upload8(byte *data, int width, int height, qboolean mipmap, qboolean alpha) {
   static unsigned trans[640 * 480]; // FIXME, temporary
   int i, s;
   qboolean noalpha;
@@ -1147,8 +1138,8 @@ void GL_Upload8(byte *data, int width, int height, qboolean mipmap,
 GL_LoadTexture
 ================
 */
-int GL_LoadTexture(char *identifier, int width, int height, byte *data,
-                   qboolean mipmap, qboolean alpha) {
+int GL_LoadTexture(char *identifier, int width, int height, byte *data, qboolean mipmap,
+                   qboolean alpha) {
   qboolean noalpha;
   int i, p, s;
   gltexture_t *glt;

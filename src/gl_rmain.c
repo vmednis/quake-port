@@ -466,18 +466,17 @@ void R_DrawAliasModel(entity_t *e) {
 
   // ZOID: never allow players to go totally black
   i = currententity - cl_entities;
-  if (i >= 1 && i<=cl.maxclients /* && !strcmp (currententity->model->name, "progs/player.mdl") */)
+  if (i >= 1 &&
+      i <= cl.maxclients /* && !strcmp (currententity->model->name, "progs/player.mdl") */)
     if (ambientlight < 8)
       ambientlight = shadelight = 8;
 
   // HACK HACK HACK -- no fullbright colors, so make torches full light
-  if (!strcmp(clmodel->name, "progs/flame2.mdl") ||
-      !strcmp(clmodel->name, "progs/flame.mdl"))
+  if (!strcmp(clmodel->name, "progs/flame2.mdl") || !strcmp(clmodel->name, "progs/flame.mdl"))
     ambientlight = shadelight = 256;
 
   shadedots =
-      r_avertexnormal_dots[((int)(e->angles[1] * (SHADEDOT_QUANT / 360.0))) &
-                           (SHADEDOT_QUANT - 1)];
+      r_avertexnormal_dots[((int)(e->angles[1] * (SHADEDOT_QUANT / 360.0))) & (SHADEDOT_QUANT - 1)];
   shadelight = shadelight / 200.0;
 
   an = e->angles[1] / 180 * M_PI;
@@ -506,8 +505,7 @@ void R_DrawAliasModel(entity_t *e) {
     glTranslatef(paliashdr->scale_origin[0], paliashdr->scale_origin[1],
                  paliashdr->scale_origin[2] - (22 + 8));
     // double size of eyes, since they are really hard to see in gl
-    glScalef(paliashdr->scale[0] * 2, paliashdr->scale[1] * 2,
-             paliashdr->scale[2] * 2);
+    glScalef(paliashdr->scale[0] * 2, paliashdr->scale[1] * 2, paliashdr->scale[2] * 2);
   } else {
     glTranslatef(paliashdr->scale_origin[0], paliashdr->scale_origin[1],
                  paliashdr->scale_origin[2]);
@@ -521,7 +519,8 @@ void R_DrawAliasModel(entity_t *e) {
   // seperately for the players.  Heads are just uncolored.
   if (currententity->colormap != vid.colormap && !gl_nocolors.value) {
     i = currententity - cl_entities;
-    if (i >= 1 && i<=cl.maxclients /* && !strcmp (currententity->model->name, "progs/player.mdl") */)
+    if (i >= 1 &&
+        i <= cl.maxclients /* && !strcmp (currententity->model->name, "progs/player.mdl") */)
       GL_Bind(playertextures - 1 + i);
   }
 
@@ -730,17 +729,13 @@ void R_SetFrustum(void) {
     VectorSubtract(vpn, vup, frustum[3].normal);
   } else {
     // rotate VPN right by FOV_X/2 degrees
-    RotatePointAroundVector(frustum[0].normal, vup, vpn,
-                            -(90 - r_refdef.fov_x / 2));
+    RotatePointAroundVector(frustum[0].normal, vup, vpn, -(90 - r_refdef.fov_x / 2));
     // rotate VPN left by FOV_X/2 degrees
-    RotatePointAroundVector(frustum[1].normal, vup, vpn,
-                            90 - r_refdef.fov_x / 2);
+    RotatePointAroundVector(frustum[1].normal, vup, vpn, 90 - r_refdef.fov_x / 2);
     // rotate VPN up by FOV_X/2 degrees
-    RotatePointAroundVector(frustum[2].normal, vright, vpn,
-                            90 - r_refdef.fov_y / 2);
+    RotatePointAroundVector(frustum[2].normal, vright, vpn, 90 - r_refdef.fov_y / 2);
     // rotate VPN down by FOV_X/2 degrees
-    RotatePointAroundVector(frustum[3].normal, vright, vpn,
-                            -(90 - r_refdef.fov_y / 2));
+    RotatePointAroundVector(frustum[3].normal, vright, vpn, -(90 - r_refdef.fov_y / 2));
   }
 
   for (i = 0; i < 4; i++) {
@@ -786,8 +781,7 @@ void R_SetupFrame(void) {
   c_alias_polys = 0;
 }
 
-void MYgluPerspective(GLdouble fovy, GLdouble aspect, GLdouble zNear,
-                      GLdouble zFar) {
+void MYgluPerspective(GLdouble fovy, GLdouble aspect, GLdouble zNear, GLdouble zFar) {
   GLdouble xmin, xmax, ymin, ymax;
 
   ymax = zNear * tan(fovy * M_PI / 360.0);
@@ -819,8 +813,7 @@ void R_SetupGL(void) {
   x = r_refdef.vrect.x * glwidth / vid.width;
   x2 = (r_refdef.vrect.x + r_refdef.vrect.width) * glwidth / vid.width;
   y = (vid.height - r_refdef.vrect.y) * glheight / vid.height;
-  y2 = (vid.height - (r_refdef.vrect.y + r_refdef.vrect.height)) * glheight /
-       vid.height;
+  y2 = (vid.height - (r_refdef.vrect.y + r_refdef.vrect.height)) * glheight / vid.height;
 
   // fudge around because of frac screen scale
   if (x > 0)
@@ -843,7 +836,7 @@ void R_SetupGL(void) {
   glViewport(glx + x, gly + y2, w, h);
   screenaspect = (float)r_refdef.vrect.width / r_refdef.vrect.height;
   //	yfov =
-  //2*atan((float)r_refdef.vrect.height/r_refdef.vrect.width)*180/M_PI;
+  // 2*atan((float)r_refdef.vrect.height/r_refdef.vrect.width)*180/M_PI;
   MYgluPerspective(r_refdef.fov_y, screenaspect, 4, 4096);
 
   if (mirror) {
@@ -863,8 +856,7 @@ void R_SetupGL(void) {
   glRotatef(-r_refdef.viewangles[2], 1, 0, 0);
   glRotatef(-r_refdef.viewangles[0], 0, 1, 0);
   glRotatef(-r_refdef.viewangles[1], 0, 0, 1);
-  glTranslatef(-r_refdef.vieworg[0], -r_refdef.vieworg[1],
-               -r_refdef.vieworg[2]);
+  glTranslatef(-r_refdef.vieworg[0], -r_refdef.vieworg[1], -r_refdef.vieworg[2]);
 
   glGetFloatv(GL_MODELVIEW_MATRIX, r_world_matrix);
 
@@ -1079,7 +1071,7 @@ void R_RenderView(void) {
   if (r_speeds.value) {
     //		glFinish ();
     time2 = Sys_FloatTime();
-    Con_Printf("%3i ms  %4i wpoly %4i epoly\n", (int)((time2 - time1) * 1000),
-               c_brush_polys, c_alias_polys);
+    Con_Printf("%3i ms  %4i wpoly %4i epoly\n", (int)((time2 - time1) * 1000), c_brush_polys,
+               c_alias_polys);
   }
 }

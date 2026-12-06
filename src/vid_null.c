@@ -144,11 +144,9 @@ void VID_Shutdown(void) { SDL_DestroyWindow(vid_window); }
 qboolean VID_Is8bit(void) { return is8bit; }
 
 void CheckMultiTextureExtensions(void) {
-  if (SDL_GL_ExtensionSupported("GL_ARB_multitexture") &&
-      !COM_CheckParm("-nomtex")) {
+  if (SDL_GL_ExtensionSupported("GL_ARB_multitexture") && !COM_CheckParm("-nomtex")) {
 
-    qglMultiTexCoord2fARB =
-        (void *)SDL_GL_GetProcAddress("glMultiTexCoord2fARB");
+    qglMultiTexCoord2fARB = (void *)SDL_GL_GetProcAddress("glMultiTexCoord2fARB");
     qglActiveTextureARB = (void *)SDL_GL_GetProcAddress("glActiveTextureARB");
 
     if (qglMultiTexCoord2fARB && qglActiveTextureARB) {

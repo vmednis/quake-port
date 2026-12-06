@@ -160,8 +160,8 @@ void S_StaticSound(sfx_t *sfx, vec3_t origin, float vol, float attenuation) {
   MIX_SetTrackLoops(track->sdl, -1);
 }
 
-void S_StartSound(int entnum, int entchannel, sfx_t *sfx, vec3_t origin,
-                  float vol, float attenuation) {
+void S_StartSound(int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float vol,
+                  float attenuation) {
   if (!sfx)
     return;
 
@@ -209,8 +209,7 @@ sfx_t *S_PrecacheSound(char *sample) {
   Audio *new_audio = malloc(sizeof(Audio));
   new_audio->sdl = MIX_LoadAudio_IO(snd_mixer, stream, true, true);
   if (!new_audio->sdl) {
-    Sys_Printf("SND: Failed to load audio file (%s): %s", sample,
-               SDL_GetError());
+    Sys_Printf("SND: Failed to load audio file (%s): %s", sample, SDL_GetError());
     free(new_audio);
     return NULL;
   }

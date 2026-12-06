@@ -107,9 +107,7 @@ void Sys_FileClose(int handle) {
   sys_handles[handle] = NULL;
 }
 
-void Sys_FileSeek(int handle, int position) {
-  fseek(sys_handles[handle], position, SEEK_SET);
-}
+void Sys_FileSeek(int handle, int position) { fseek(sys_handles[handle], position, SEEK_SET); }
 
 int Sys_FileRead(int handle, void *dest, int count) {
   return fread(dest, 1, count, sys_handles[handle]);

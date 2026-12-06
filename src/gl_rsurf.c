@@ -85,8 +85,7 @@ void R_AddDynamicLights(msurface_t *surf) {
       continue; // not lit by this light
 
     rad = cl_dlights[lnum].radius;
-    dist = DotProduct(cl_dlights[lnum].origin, surf->plane->normal) -
-           surf->plane->dist;
+    dist = DotProduct(cl_dlights[lnum].origin, surf->plane->normal) - surf->plane->dist;
     rad -= fabs(dist);
     minlight = cl_dlights[lnum].minlight;
     if (rad < minlight)
@@ -415,10 +414,9 @@ void R_DrawSequentialPoly(msurface_t *s) {
       if (lightmap_modified[i]) {
         lightmap_modified[i] = false;
         theRect = &lightmap_rectchange[i];
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH,
-                        theRect->h, gl_lightmap_format, GL_UNSIGNED_BYTE,
-                        lightmaps + (i * BLOCK_HEIGHT + theRect->t) *
-                                        BLOCK_WIDTH * lightmap_bytes);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h,
+                        gl_lightmap_format, GL_UNSIGNED_BYTE,
+                        lightmaps + (i * BLOCK_HEIGHT + theRect->t) * BLOCK_WIDTH * lightmap_bytes);
         theRect->l = BLOCK_WIDTH;
         theRect->t = BLOCK_HEIGHT;
         theRect->h = 0;
@@ -512,10 +510,9 @@ void R_DrawSequentialPoly(msurface_t *s) {
     if (lightmap_modified[i]) {
       lightmap_modified[i] = false;
       theRect = &lightmap_rectchange[i];
-      glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h,
-                      gl_lightmap_format, GL_UNSIGNED_BYTE,
-                      lightmaps + (i * BLOCK_HEIGHT + theRect->t) *
-                                      BLOCK_WIDTH * lightmap_bytes);
+      glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h, gl_lightmap_format,
+                      GL_UNSIGNED_BYTE,
+                      lightmaps + (i * BLOCK_HEIGHT + theRect->t) * BLOCK_WIDTH * lightmap_bytes);
       theRect->l = BLOCK_WIDTH;
       theRect->t = BLOCK_HEIGHT;
       theRect->h = 0;
@@ -528,10 +525,8 @@ void R_DrawSequentialPoly(msurface_t *s) {
       qglMultiTexCoord2fARB(GL_TEXTURE0_ARB, v[3], v[4]);
       qglMultiTexCoord2fARB(GL_TEXTURE1_ARB, v[5], v[6]);
 
-      nv[0] =
-          v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
-      nv[1] =
-          v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+      nv[0] = v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+      nv[1] = v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
       nv[2] = v[2];
 
       glVertex3fv(nv);
@@ -573,10 +568,8 @@ void DrawGLWaterPoly(glpoly_t *p) {
   for (i = 0; i < p->numverts; i++, v += VERTEXSIZE) {
     glTexCoord2f(v[3], v[4]);
 
-    nv[0] =
-        v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
-    nv[1] =
-        v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+    nv[0] = v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+    nv[1] = v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
     nv[2] = v[2];
 
     glVertex3fv(nv);
@@ -597,10 +590,8 @@ void DrawGLWaterPolyLightmap(glpoly_t *p) {
   for (i = 0; i < p->numverts; i++, v += VERTEXSIZE) {
     glTexCoord2f(v[5], v[6]);
 
-    nv[0] =
-        v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
-    nv[1] =
-        v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+    nv[0] = v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
+    nv[1] = v[1] + 8 * sin(v[0] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
     nv[2] = v[2];
 
     glVertex3fv(nv);
@@ -671,10 +662,9 @@ void R_BlendLightmaps(void) {
       // glTexImage2D (GL_TEXTURE_2D, 0, lightmap_bytes
       //, BLOCK_WIDTH, theRect->h, 0, gl_lightmap_format, GL_UNSIGNED_BYTE,
       // lightmaps+(i*BLOCK_HEIGHT+theRect->t)*BLOCK_WIDTH*lightmap_bytes);
-      glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h,
-                      gl_lightmap_format, GL_UNSIGNED_BYTE,
-                      lightmaps + (i * BLOCK_HEIGHT + theRect->t) *
-                                      BLOCK_WIDTH * lightmap_bytes);
+      glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h, gl_lightmap_format,
+                      GL_UNSIGNED_BYTE,
+                      lightmaps + (i * BLOCK_HEIGHT + theRect->t) * BLOCK_WIDTH * lightmap_bytes);
       theRect->l = BLOCK_WIDTH;
       theRect->t = BLOCK_HEIGHT;
       theRect->h = 0;
@@ -771,10 +761,8 @@ void R_RenderBrushPoly(msurface_t *fa) {
         theRect->w = (fa->light_s - theRect->l) + smax;
       if ((theRect->h + theRect->t) < (fa->light_t + tmax))
         theRect->h = (fa->light_t - theRect->t) + tmax;
-      base = lightmaps + fa->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH *
-                             BLOCK_HEIGHT;
-      base += fa->light_t * BLOCK_WIDTH * lightmap_bytes +
-              fa->light_s * lightmap_bytes;
+      base = lightmaps + fa->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH * BLOCK_HEIGHT;
+      base += fa->light_t * BLOCK_WIDTH * lightmap_bytes + fa->light_s * lightmap_bytes;
       R_BuildLightMap(fa, base, BLOCK_WIDTH * lightmap_bytes);
     }
   }
@@ -829,10 +817,8 @@ void R_RenderDynamicLightmaps(msurface_t *fa) {
         theRect->w = (fa->light_s - theRect->l) + smax;
       if ((theRect->h + theRect->t) < (fa->light_t + tmax))
         theRect->h = (fa->light_t - theRect->t) + tmax;
-      base = lightmaps + fa->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH *
-                             BLOCK_HEIGHT;
-      base += fa->light_t * BLOCK_WIDTH * lightmap_bytes +
-              fa->light_s * lightmap_bytes;
+      base = lightmaps + fa->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH * BLOCK_HEIGHT;
+      base += fa->light_t * BLOCK_WIDTH * lightmap_bytes + fa->light_s * lightmap_bytes;
       R_BuildLightMap(fa, base, BLOCK_WIDTH * lightmap_bytes);
     }
   }
@@ -1071,8 +1057,7 @@ void R_DrawBrushModel(entity_t *e) {
       if ((cl_dlights[k].die < cl.time) || (!cl_dlights[k].radius))
         continue;
 
-      R_MarkLights(&cl_dlights[k], 1 << k,
-                   clmodel->nodes + clmodel->hulls[0].firstclipnode);
+      R_MarkLights(&cl_dlights[k], 1 << k, clmodel->nodes + clmodel->hulls[0].firstclipnode);
     }
   }
 
@@ -1200,14 +1185,12 @@ void R_RecursiveWorldNode(mnode_t *node) {
           continue;
 
         // don't backface underwater surfaces, because they warp
-        if (!(surf->flags & SURF_UNDERWATER) &&
-            ((dot < 0) ^ !!(surf->flags & SURF_PLANEBACK)))
+        if (!(surf->flags & SURF_UNDERWATER) && ((dot < 0) ^ !!(surf->flags & SURF_PLANEBACK)))
           continue; // wrong side
 
         // if sorting by texture, just store it out
         if (gl_texsort.value) {
-          if (!mirror || surf->texinfo->texture !=
-                             cl.worldmodel->textures[mirrortexturenum]) {
+          if (!mirror || surf->texinfo->texture != cl.worldmodel->textures[mirrortexturenum]) {
             surf->texturechain = surf->texinfo->texture->texturechain;
             surf->texinfo->texture->texturechain = surf;
           }
@@ -1376,8 +1359,7 @@ void BuildSurfaceDisplayList(msurface_t *fa) {
   //
   // draw texture
   //
-  poly = Hunk_Alloc(sizeof(glpoly_t) +
-                    (lnumverts - 4) * VERTEXSIZE * sizeof(float));
+  poly = Hunk_Alloc(sizeof(glpoly_t) + (lnumverts - 4) * VERTEXSIZE * sizeof(float));
   poly->next = fa->polys;
   poly->flags = fa->flags;
   fa->polys = poly;
@@ -1442,8 +1424,7 @@ void BuildSurfaceDisplayList(msurface_t *fa) {
 
 // skip co-linear points
 #define COLINEAR_EPSILON 0.001
-      if ((fabs(v1[0] - v2[0]) <= COLINEAR_EPSILON) &&
-          (fabs(v1[1] - v2[1]) <= COLINEAR_EPSILON) &&
+      if ((fabs(v1[0] - v2[0]) <= COLINEAR_EPSILON) && (fabs(v1[1] - v2[1]) <= COLINEAR_EPSILON) &&
           (fabs(v1[2] - v2[2]) <= COLINEAR_EPSILON)) {
         int j;
         for (j = i + 1; j < lnumverts; ++j) {
@@ -1476,10 +1457,8 @@ void GL_CreateSurfaceLightmap(msurface_t *surf) {
   smax = (surf->extents[0] >> 4) + 1;
   tmax = (surf->extents[1] >> 4) + 1;
 
-  surf->lightmaptexturenum =
-      AllocBlock(smax, tmax, &surf->light_s, &surf->light_t);
-  base = lightmaps +
-         surf->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH * BLOCK_HEIGHT;
+  surf->lightmaptexturenum = AllocBlock(smax, tmax, &surf->light_s, &surf->light_t);
+  base = lightmaps + surf->lightmaptexturenum * lightmap_bytes * BLOCK_WIDTH * BLOCK_HEIGHT;
   base += (surf->light_t * BLOCK_WIDTH + surf->light_s) * lightmap_bytes;
   R_BuildLightMap(surf, base, BLOCK_WIDTH * lightmap_bytes);
 }
@@ -1573,9 +1552,8 @@ void GL_BuildLightmaps(void) {
     GL_Bind(lightmap_textures + i);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, lightmap_bytes, BLOCK_WIDTH, BLOCK_HEIGHT, 0,
-                 gl_lightmap_format, GL_UNSIGNED_BYTE,
-                 lightmaps + i * BLOCK_WIDTH * BLOCK_HEIGHT * lightmap_bytes);
+    glTexImage2D(GL_TEXTURE_2D, 0, lightmap_bytes, BLOCK_WIDTH, BLOCK_HEIGHT, 0, gl_lightmap_format,
+                 GL_UNSIGNED_BYTE, lightmaps + i * BLOCK_WIDTH * BLOCK_HEIGHT * lightmap_bytes);
   }
 
   if (!gl_texsort.value)

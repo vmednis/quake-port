@@ -33,8 +33,8 @@ void R_InitTextures(void) {
   byte *dest;
 
   // create a simple checkerboard texture for the default
-  r_notexture_mip = Hunk_AllocName(
-      sizeof(texture_t) + 16 * 16 + 8 * 8 + 4 * 4 + 2 * 2, "notexture");
+  r_notexture_mip =
+      Hunk_AllocName(sizeof(texture_t) + 16 * 16 + 8 * 8 + 4 * 4 + 2 * 2, "notexture");
 
   r_notexture_mip->width = r_notexture_mip->height = 16;
   r_notexture_mip->offsets[0] = sizeof(texture_t);
@@ -55,9 +55,8 @@ void R_InitTextures(void) {
 }
 
 byte dottexture[8][8] = {
-    {0, 1, 1, 0, 0, 0, 0, 0}, {1, 1, 1, 1, 0, 0, 0, 0},
-    {1, 1, 1, 1, 0, 0, 0, 0}, {0, 1, 1, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 1, 1, 0, 0, 0, 0, 0}, {1, 1, 1, 1, 0, 0, 0, 0}, {1, 1, 1, 1, 0, 0, 0, 0},
+    {0, 1, 1, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
 };
 void R_InitParticleTexture(void) {
@@ -78,8 +77,7 @@ void R_InitParticleTexture(void) {
       data[y][x][3] = dottexture[x][y] * 255;
     }
   }
-  glTexImage2D(GL_TEXTURE_2D, 0, gl_alpha_format, 8, 8, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, data);
+  glTexImage2D(GL_TEXTURE_2D, 0, gl_alpha_format, 8, 8, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
   glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 
@@ -263,10 +261,8 @@ void R_TranslatePlayerSkin(int playernum) {
 
   paliashdr = (aliashdr_t *)Mod_Extradata(model);
   s = paliashdr->skinwidth * paliashdr->skinheight;
-  if (currententity->skinnum < 0 ||
-      currententity->skinnum >= paliashdr->numskins) {
-    Con_Printf("(%d): Invalid player skin #%d\n", playernum,
-               currententity->skinnum);
+  if (currententity->skinnum < 0 || currententity->skinnum >= paliashdr->numskins) {
+    Con_Printf("(%d): Invalid player skin #%d\n", playernum, currententity->skinnum);
     original = (byte *)paliashdr + paliashdr->texels[0];
   } else
     original = (byte *)paliashdr + paliashdr->texels[currententity->skinnum];
@@ -346,8 +342,8 @@ void R_TranslatePlayerSkin(int playernum) {
       frac += fracstep;
     }
   }
-  glTexImage2D(GL_TEXTURE_2D, 0, gl_solid_format, scaled_width, scaled_height,
-               0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+  glTexImage2D(GL_TEXTURE_2D, 0, gl_solid_format, scaled_width, scaled_height, 0, GL_RGBA,
+               GL_UNSIGNED_BYTE, pixels);
 
   glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

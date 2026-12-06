@@ -327,8 +327,7 @@ void Mod_LoadTextures(lump_t *l) {
   m->nummiptex = LittleLong(m->nummiptex);
 
   loadmodel->numtextures = m->nummiptex;
-  loadmodel->textures =
-      Hunk_AllocName(m->nummiptex * sizeof(*loadmodel->textures), loadname);
+  loadmodel->textures = Hunk_AllocName(m->nummiptex * sizeof(*loadmodel->textures), loadname);
 
   for (i = 0; i < m->nummiptex; i++) {
     m->dataofs[i] = LittleLong(m->dataofs[i]);
@@ -358,8 +357,8 @@ void Mod_LoadTextures(lump_t *l) {
       R_InitSky(tx);
     else {
       texture_mode = GL_LINEAR_MIPMAP_NEAREST; //_LINEAR;
-      tx->gl_texturenum = GL_LoadTexture(mt->name, tx->width, tx->height,
-                                         (byte *)(tx + 1), true, false);
+      tx->gl_texturenum =
+          GL_LoadTexture(mt->name, tx->width, tx->height, (byte *)(tx + 1), true, false);
       texture_mode = GL_LINEAR;
     }
   }
@@ -659,8 +658,7 @@ void CalcSurfaceExtents(msurface_t *s) {
       v = &loadmodel->vertexes[loadmodel->edges[-e].v[1]];
 
     for (j = 0; j < 2; j++) {
-      val = v->position[0] * tex->vecs[j][0] +
-            v->position[1] * tex->vecs[j][1] +
+      val = v->position[0] * tex->vecs[j][0] + v->position[1] * tex->vecs[j][1] +
             v->position[2] * tex->vecs[j][2] + tex->vecs[j][3];
       if (val < mins[j])
         mins[j] = val;
@@ -834,8 +832,7 @@ void Mod_LoadLeafs(lump_t *l) {
     p = LittleLong(in->contents);
     out->contents = p;
 
-    out->firstmarksurface =
-        loadmodel->marksurfaces + LittleShort(in->firstmarksurface);
+    out->firstmarksurface = loadmodel->marksurfaces + LittleShort(in->firstmarksurface);
     out->nummarksurfaces = LittleShort(in->nummarksurfaces);
 
     p = LittleLong(in->visofs);
@@ -1058,9 +1055,8 @@ void Mod_LoadBrushModel(model_t *mod, void *buffer) {
 
   i = LittleLong(header->version);
   if (i != BSPVERSION)
-    Sys_Error(
-        "Mod_LoadBrushModel: %s has wrong version number (%i should be %i)",
-        mod->name, i, BSPVERSION);
+    Sys_Error("Mod_LoadBrushModel: %s has wrong version number (%i should be %i)", mod->name, i,
+              BSPVERSION);
 
   // swap all the lumps
   mod_base = (byte *)header;
@@ -1240,14 +1236,14 @@ extern unsigned d_8to24table[];
 #define FLOODFILL_FIFO_SIZE 0x1000
 #define FLOODFILL_FIFO_MASK (FLOODFILL_FIFO_SIZE - 1)
 
-#define FLOODFILL_STEP(off, dx, dy)                                            \
-  {                                                                            \
-    if (pos[off] == fillcolor) {                                               \
-      pos[off] = 255;                                                          \
-      fifo[inpt].x = x + (dx), fifo[inpt].y = y + (dy);                        \
-      inpt = (inpt + 1) & FLOODFILL_FIFO_MASK;                                 \
-    } else if (pos[off] != 255)                                                \
-      fdc = pos[off];                                                          \
+#define FLOODFILL_STEP(off, dx, dy)                                                                \
+  {                                                                                                \
+    if (pos[off] == fillcolor) {                                                                   \
+      pos[off] = 255;                                                                              \
+      fifo[inpt].x = x + (dx), fifo[inpt].y = y + (dy);                                            \
+      inpt = (inpt + 1) & FLOODFILL_FIFO_MASK;                                                     \
+    } else if (pos[off] != 255)                                                                    \
+      fdc = pos[off];                                                                              \
   }
 
 void Mod_FloodFillSkin(byte *skin, int skinwidth, int skinheight) {
@@ -1330,10 +1326,9 @@ void *Mod_LoadAllSkins(int numskins, daliasskintype_t *pskintype) {
       memcpy(texels, (byte *)(pskintype + 1), s);
       //		}
       sprintf(name, "%s_%i", loadmodel->name, i);
-      pheader->gl_texturenum[i][0] = pheader->gl_texturenum[i][1] =
-          pheader->gl_texturenum[i][2] = pheader->gl_texturenum[i][3] =
-              GL_LoadTexture(name, pheader->skinwidth, pheader->skinheight,
-                             (byte *)(pskintype + 1), true, false);
+      pheader->gl_texturenum[i][0] = pheader->gl_texturenum[i][1] = pheader->gl_texturenum[i][2] =
+          pheader->gl_texturenum[i][3] = GL_LoadTexture(
+              name, pheader->skinwidth, pheader->skinheight, (byte *)(pskintype + 1), true, false);
       pskintype = (daliasskintype_t *)((byte *)(pskintype + 1) + s);
     } else {
       // animating skin group.  yuck.
@@ -1352,9 +1347,8 @@ void *Mod_LoadAllSkins(int numskins, daliasskintype_t *pskintype) {
           memcpy(texels, (byte *)(pskintype), s);
         }
         sprintf(name, "%s_%i_%i", loadmodel->name, i, j);
-        pheader->gl_texturenum[i][j & 3] =
-            GL_LoadTexture(name, pheader->skinwidth, pheader->skinheight,
-                           (byte *)(pskintype), true, false);
+        pheader->gl_texturenum[i][j & 3] = GL_LoadTexture(
+            name, pheader->skinwidth, pheader->skinheight, (byte *)(pskintype), true, false);
         pskintype = (daliasskintype_t *)((byte *)(pskintype) + s);
       }
       k = j;
@@ -1390,15 +1384,13 @@ void Mod_LoadAliasModel(model_t *mod, void *buffer) {
 
   version = LittleLong(pinmodel->version);
   if (version != ALIAS_VERSION)
-    Sys_Error("%s has wrong version number (%i should be %i)", mod->name,
-              version, ALIAS_VERSION);
+    Sys_Error("%s has wrong version number (%i should be %i)", mod->name, version, ALIAS_VERSION);
 
   //
   // allocate space for a working header, plus all the data except the frames,
   // skin and group info
   //
-  size = sizeof(aliashdr_t) +
-         (LittleLong(pinmodel->numframes) - 1) * sizeof(pheader->frames[0]);
+  size = sizeof(aliashdr_t) + (LittleLong(pinmodel->numframes) - 1) * sizeof(pheader->frames[0]);
   pheader = Hunk_AllocName(size, loadname);
 
   mod->flags = LittleLong(pinmodel->flags);
@@ -1484,11 +1476,9 @@ void Mod_LoadAliasModel(model_t *mod, void *buffer) {
     frametype = LittleLong(pframetype->type);
 
     if (frametype == ALIAS_SINGLE) {
-      pframetype = (daliasframetype_t *)Mod_LoadAliasFrame(pframetype + 1,
-                                                           &pheader->frames[i]);
+      pframetype = (daliasframetype_t *)Mod_LoadAliasFrame(pframetype + 1, &pheader->frames[i]);
     } else {
-      pframetype = (daliasframetype_t *)Mod_LoadAliasGroup(pframetype + 1,
-                                                           &pheader->frames[i]);
+      pframetype = (daliasframetype_t *)Mod_LoadAliasGroup(pframetype + 1, &pheader->frames[i]);
     }
   }
 
@@ -1580,10 +1570,8 @@ void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum) {
 
   numframes = LittleLong(pingroup->numframes);
 
-  pspritegroup =
-      Hunk_AllocName(sizeof(mspritegroup_t) +
-                         (numframes - 1) * sizeof(pspritegroup->frames[0]),
-                     loadname);
+  pspritegroup = Hunk_AllocName(
+      sizeof(mspritegroup_t) + (numframes - 1) * sizeof(pspritegroup->frames[0]), loadname);
 
   pspritegroup->numframes = numframes;
 
@@ -1607,8 +1595,7 @@ void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum) {
   ptemp = (void *)pin_intervals;
 
   for (i = 0; i < numframes; i++) {
-    ptemp = Mod_LoadSpriteFrame(ptemp, &pspritegroup->frames[i],
-                                framenum * 100 + i);
+    ptemp = Mod_LoadSpriteFrame(ptemp, &pspritegroup->frames[i], framenum * 100 + i);
   }
 
   return ptemp;
@@ -1673,11 +1660,11 @@ void Mod_LoadSpriteModel(model_t *mod, void *buffer) {
     psprite->frames[i].type = frametype;
 
     if (frametype == SPR_SINGLE) {
-      pframetype = (dspriteframetype_t *)Mod_LoadSpriteFrame(
-          pframetype + 1, &psprite->frames[i].frameptr, i);
+      pframetype = (dspriteframetype_t *)Mod_LoadSpriteFrame(pframetype + 1,
+                                                             &psprite->frames[i].frameptr, i);
     } else {
-      pframetype = (dspriteframetype_t *)Mod_LoadSpriteGroup(
-          pframetype + 1, &psprite->frames[i].frameptr, i);
+      pframetype = (dspriteframetype_t *)Mod_LoadSpriteGroup(pframetype + 1,
+                                                             &psprite->frames[i].frameptr, i);
     }
   }
 

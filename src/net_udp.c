@@ -204,8 +204,7 @@ static int PartialIPAddress(char *in, struct qsockaddr *hostaddr) {
 
   hostaddr->sa_family = AF_INET;
   ((struct sockaddr_in *)hostaddr)->sin_port = htons((short)port);
-  ((struct sockaddr_in *)hostaddr)->sin_addr.s_addr =
-      (myAddr & htonl(mask)) | htonl(addr);
+  ((struct sockaddr_in *)hostaddr)->sin_addr.s_addr = (myAddr & htonl(mask)) | htonl(addr);
 
   return 0;
 }
@@ -276,8 +275,7 @@ int UDP_Broadcast(int socket, byte *buf, int len) {
 int UDP_Write(int socket, byte *buf, int len, struct qsockaddr *addr) {
   int ret;
 
-  ret = sendto(socket, buf, len, 0, (struct sockaddr *)addr,
-               sizeof(struct qsockaddr));
+  ret = sendto(socket, buf, len, 0, (struct sockaddr *)addr, sizeof(struct qsockaddr));
   if (ret == -1 && errno == EWOULDBLOCK)
     return 0;
   return ret;
@@ -290,9 +288,8 @@ char *UDP_AddrToString(struct qsockaddr *addr) {
   int haddr;
 
   haddr = ntohl(((struct sockaddr_in *)addr)->sin_addr.s_addr);
-  sprintf(buffer, "%d.%d.%d.%d:%d", (haddr >> 24) & 0xff, (haddr >> 16) & 0xff,
-          (haddr >> 8) & 0xff, haddr & 0xff,
-          ntohs(((struct sockaddr_in *)addr)->sin_port));
+  sprintf(buffer, "%d.%d.%d.%d:%d", (haddr >> 24) & 0xff, (haddr >> 16) & 0xff, (haddr >> 8) & 0xff,
+          haddr & 0xff, ntohs(((struct sockaddr_in *)addr)->sin_port));
   return buffer;
 }
 
@@ -331,8 +328,8 @@ int UDP_GetSocketAddr(int socket, struct qsockaddr *addr) {
 int UDP_GetNameFromAddr(struct qsockaddr *addr, char *name) {
   struct hostent *hostentry;
 
-  hostentry = gethostbyaddr((char *)&((struct sockaddr_in *)addr)->sin_addr,
-                            sizeof(struct in_addr), AF_INET);
+  hostentry = gethostbyaddr((char *)&((struct sockaddr_in *)addr)->sin_addr, sizeof(struct in_addr),
+                            AF_INET);
   if (hostentry) {
     Q_strncpy(name, (char *)hostentry->h_name, NET_NAMELEN - 1);
     return 0;
@@ -356,8 +353,7 @@ int UDP_GetAddrFromName(char *name, struct qsockaddr *addr) {
 
   addr->sa_family = AF_INET;
   ((struct sockaddr_in *)addr)->sin_port = htons(net_hostport);
-  ((struct sockaddr_in *)addr)->sin_addr.s_addr =
-      *(int *)hostentry->h_addr_list[0];
+  ((struct sockaddr_in *)addr)->sin_addr.s_addr = *(int *)hostentry->h_addr_list[0];
 
   return 0;
 }
@@ -372,8 +368,7 @@ int UDP_AddrCompare(struct qsockaddr *addr1, struct qsockaddr *addr2) {
       ((struct sockaddr_in *)addr2)->sin_addr.s_addr)
     return -1;
 
-  if (((struct sockaddr_in *)addr1)->sin_port !=
-      ((struct sockaddr_in *)addr2)->sin_port)
+  if (((struct sockaddr_in *)addr1)->sin_port != ((struct sockaddr_in *)addr2)->sin_port)
     return 1;
 
   return 0;

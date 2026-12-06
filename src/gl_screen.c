@@ -316,8 +316,7 @@ static void SCR_CalcRefdef(void) {
     r_refdef.vrect.y = (h - r_refdef.vrect.height) / 2;
 
   r_refdef.fov_x = scr_fov.value;
-  r_refdef.fov_y =
-      CalcFov(r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
+  r_refdef.fov_y = CalcFov(r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
 
   scr_vrect = r_refdef.vrect;
 }
@@ -446,8 +445,7 @@ void SCR_DrawPause(void) {
     return;
 
   pic = Draw_CachePic("gfx/pause.lmp");
-  Draw_Pic((vid.width - pic->width) / 2, (vid.height - 48 - pic->height) / 2,
-           pic);
+  Draw_Pic((vid.width - pic->width) / 2, (vid.height - 48 - pic->height) / 2, pic);
 }
 
 /*
@@ -462,8 +460,7 @@ void SCR_DrawLoading(void) {
     return;
 
   pic = Draw_CachePic("gfx/loading.lmp");
-  Draw_Pic((vid.width - pic->width) / 2, (vid.height - 48 - pic->height) / 2,
-           pic);
+  Draw_Pic((vid.width - pic->width) / 2, (vid.height - 48 - pic->height) / 2, pic);
 }
 
 //=============================================================================
@@ -576,8 +573,7 @@ void SCR_ScreenShot_f(void) {
   buffer[15] = glheight >> 8;
   buffer[16] = 24; // pixel size
 
-  glReadPixels(glx, gly, glwidth, glheight, GL_RGB, GL_UNSIGNED_BYTE,
-               buffer + 18);
+  glReadPixels(glx, gly, glwidth, glheight, GL_RGB, GL_UNSIGNED_BYTE, buffer + 18);
 
   // swap rgb to bgr
   c = 18 + glwidth * glheight * 3;
@@ -696,8 +692,7 @@ int SCR_ModalMessage(char *text) {
   do {
     key_count = -1; // wait for a key down and up
     Sys_SendKeyEvents();
-  } while (key_lastpress != 'y' && key_lastpress != 'n' &&
-           key_lastpress != K_ESCAPE);
+  } while (key_lastpress != 'y' && key_lastpress != 'n' && key_lastpress != K_ESCAPE);
 
   scr_fullupdate = 0;
   SCR_UpdateScreen();
@@ -732,18 +727,14 @@ void SCR_TileClear(void) {
     Draw_TileClear(0, 0, r_refdef.vrect.x, vid.height - sb_lines);
     // right
     Draw_TileClear(r_refdef.vrect.x + r_refdef.vrect.width, 0,
-                   vid.width - r_refdef.vrect.x + r_refdef.vrect.width,
-                   vid.height - sb_lines);
+                   vid.width - r_refdef.vrect.x + r_refdef.vrect.width, vid.height - sb_lines);
   }
   if (r_refdef.vrect.y > 0) {
     // top
-    Draw_TileClear(r_refdef.vrect.x, 0, r_refdef.vrect.x + r_refdef.vrect.width,
-                   r_refdef.vrect.y);
+    Draw_TileClear(r_refdef.vrect.x, 0, r_refdef.vrect.x + r_refdef.vrect.width, r_refdef.vrect.y);
     // bottom
-    Draw_TileClear(r_refdef.vrect.x, r_refdef.vrect.y + r_refdef.vrect.height,
-                   r_refdef.vrect.width,
-                   vid.height - sb_lines -
-                       (r_refdef.vrect.height + r_refdef.vrect.y));
+    Draw_TileClear(r_refdef.vrect.x, r_refdef.vrect.y + r_refdef.vrect.height, r_refdef.vrect.width,
+                   vid.height - sb_lines - (r_refdef.vrect.height + r_refdef.vrect.y));
   }
 }
 
@@ -828,8 +819,7 @@ void SCR_UpdateScreen(void) {
     SCR_CheckDrawCenterString();
   } else {
     if (crosshair.value)
-      Draw_Character(scr_vrect.x + scr_vrect.width / 2,
-                     scr_vrect.y + scr_vrect.height / 2, '+');
+      Draw_Character(scr_vrect.x + scr_vrect.width / 2, scr_vrect.y + scr_vrect.height / 2, '+');
 
     SCR_DrawRam();
     SCR_DrawNet();
