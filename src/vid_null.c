@@ -143,6 +143,21 @@ void VID_Shutdown(void) { SDL_DestroyWindow(vid_window); }
 
 qboolean VID_Is8bit(void) { return is8bit; }
 
+void CheckMultiTextureExtensions(void) {
+  if (SDL_GL_ExtensionSupported("GL_ARB_multitexture") &&
+      !COM_CheckParm("-nomtex")) {
+
+    qglMultiTexCoord2fARB =
+        (void *)SDL_GL_GetProcAddress("glMultiTexCoord2fARB");
+    qglActiveTextureARB = (void *)SDL_GL_GetProcAddress("glActiveTextureARB");
+
+    if (qglMultiTexCoord2fARB && qglActiveTextureARB) {
+      Sys_Printf("Multitexture extensions found.");
+      gl_mtexable = true;
+    }
+  }
+}
+
 void GL_Init(void) {
   gl_vendor = glGetString(GL_VENDOR);
   Con_Printf("GL_VENDOR: %s\n", gl_vendor);
@@ -157,7 +172,7 @@ void GL_Init(void) {
   //	Con_Printf ("%s %s\n", gl_renderer, gl_version);
 
   // TODO
-  // CheckMultiTextureExtensions();
+  CheckMultiTextureExtensions();
 
   glClearColor(1, 0, 0, 0);
   glCullFace(GL_FRONT);

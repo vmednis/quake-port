@@ -234,13 +234,21 @@ void R_TranslatePlayerSkin (int playernum);
 void GL_Bind (int texnum);
 
 // Multitexture
-#define    TEXTURE0_SGIS				0x835E
-#define    TEXTURE1_SGIS				0x835F
+//#define    TEXTURE0_SGIS				0x835E
+//#define    TEXTURE1_SGIS				0x835F
+#define GL_TEXTURE0_ARB				0x84C0
+#define GL_TEXTURE1_ARB				0x84C1
 
-typedef void (APIENTRY *lpMTexFUNC) (GLenum, GLfloat, GLfloat);
-typedef void (APIENTRY *lpSelTexFUNC) (GLenum);
-extern lpMTexFUNC qglMTexCoord2fSGIS;
-extern lpSelTexFUNC qglSelectTextureSGIS;
+// typedef void (APIENTRY *lpMTexFUNC) (GLenum, GLfloat, GLfloat);
+// typedef void (APIENTRY *lpSelTexFUNC) (GLenum);
+// extern lpMTexFUNC qglMTexCoord2fSGIS;
+// extern lpSelTexFUNC qglSelectTextureSGIS;
+
+typedef void (APIENTRY *sigActiveTextureARB) (GLenum texture);
+extern sigActiveTextureARB qglActiveTextureARB;
+
+typedef void (APIENTRY *sigMultiTexCoord2fARB) (GLenum target, GLfloat s, GLfloat t);
+extern sigMultiTexCoord2fARB qglMultiTexCoord2fARB;
 
 extern qboolean gl_mtexable;
 

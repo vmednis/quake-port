@@ -255,8 +255,8 @@ extern float speedscale; // for top sky and bottom sky
 void DrawGLWaterPoly(glpoly_t *p);
 void DrawGLWaterPolyLightmap(glpoly_t *p);
 
-lpMTexFUNC qglMTexCoord2fSGIS = NULL;
-lpSelTexFUNC qglSelectTextureSGIS = NULL;
+sigMultiTexCoord2fARB qglMultiTexCoord2fARB = NULL;
+sigActiveTextureARB qglActiveTextureARB = NULL;
 
 qboolean mtexenabled = false;
 
@@ -265,14 +265,14 @@ void GL_SelectTexture(GLenum target);
 void GL_DisableMultitexture(void) {
   if (mtexenabled) {
     glDisable(GL_TEXTURE_2D);
-    GL_SelectTexture(TEXTURE0_SGIS);
+    GL_SelectTexture(GL_TEXTURE0_ARB);
     mtexenabled = false;
   }
 }
 
 void GL_EnableMultitexture(void) {
   if (gl_mtexable) {
-    GL_SelectTexture(TEXTURE1_SGIS);
+    GL_SelectTexture(GL_TEXTURE1_ARB);
     glEnable(GL_TEXTURE_2D);
     mtexenabled = true;
   }
@@ -405,7 +405,7 @@ void R_DrawSequentialPoly(msurface_t *s) {
 
       t = R_TextureAnimation(s->texinfo->texture);
       // Binds world to texture env 0
-      GL_SelectTexture(TEXTURE0_SGIS);
+      GL_SelectTexture(GL_TEXTURE0_ARB);
       GL_Bind(t->gl_texturenum);
       glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
       // Binds lightmap to texenv 1
@@ -428,8 +428,8 @@ void R_DrawSequentialPoly(msurface_t *s) {
       glBegin(GL_POLYGON);
       v = p->verts[0];
       for (i = 0; i < p->numverts; i++, v += VERTEXSIZE) {
-        qglMTexCoord2fSGIS(TEXTURE0_SGIS, v[3], v[4]);
-        qglMTexCoord2fSGIS(TEXTURE1_SGIS, v[5], v[6]);
+        qglMultiTexCoord2fARB(GL_TEXTURE0_ARB, v[3], v[4]);
+        qglMultiTexCoord2fARB(GL_TEXTURE1_ARB, v[5], v[6]);
         glVertex3fv(v);
       }
       glEnd();
@@ -503,7 +503,7 @@ void R_DrawSequentialPoly(msurface_t *s) {
     p = s->polys;
 
     t = R_TextureAnimation(s->texinfo->texture);
-    GL_SelectTexture(TEXTURE0_SGIS);
+    GL_SelectTexture(GL_TEXTURE0_ARB);
     GL_Bind(t->gl_texturenum);
     glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
     GL_EnableMultitexture();
@@ -525,8 +525,8 @@ void R_DrawSequentialPoly(msurface_t *s) {
     glBegin(GL_TRIANGLE_FAN);
     v = p->verts[0];
     for (i = 0; i < p->numverts; i++, v += VERTEXSIZE) {
-      qglMTexCoord2fSGIS(TEXTURE0_SGIS, v[3], v[4]);
-      qglMTexCoord2fSGIS(TEXTURE1_SGIS, v[5], v[6]);
+      qglMultiTexCoord2fARB(GL_TEXTURE0_ARB, v[3], v[4]);
+      qglMultiTexCoord2fARB(GL_TEXTURE1_ARB, v[5], v[6]);
 
       nv[0] =
           v[0] + 8 * sin(v[1] * 0.05 + realtime) * sin(v[2] * 0.05 + realtime);
@@ -667,10 +667,10 @@ void R_BlendLightmaps(void) {
       //			glTexImage2D (GL_TEXTURE_2D, 0, lightmap_bytes
       //			, BLOCK_WIDTH, BLOCK_HEIGHT, 0,
       //			gl_lightmap_format, GL_UNSIGNED_BYTE,
-      //lightmaps+i*BLOCK_WIDTH*BLOCK_HEIGHT*lightmap_bytes); 			glTexImage2D
-      //(GL_TEXTURE_2D, 0, lightmap_bytes 				, BLOCK_WIDTH, theRect->h, 0,
-      //				gl_lightmap_format, GL_UNSIGNED_BYTE,
-      //lightmaps+(i*BLOCK_HEIGHT+theRect->t)*BLOCK_WIDTH*lightmap_bytes);
+      // lightmaps+i*BLOCK_WIDTH*BLOCK_HEIGHT*lightmap_bytes);
+      // glTexImage2D (GL_TEXTURE_2D, 0, lightmap_bytes
+      //, BLOCK_WIDTH, theRect->h, 0, gl_lightmap_format, GL_UNSIGNED_BYTE,
+      // lightmaps+(i*BLOCK_HEIGHT+theRect->t)*BLOCK_WIDTH*lightmap_bytes);
       glTexSubImage2D(GL_TEXTURE_2D, 0, 0, theRect->t, BLOCK_WIDTH, theRect->h,
                       gl_lightmap_format, GL_UNSIGNED_BYTE,
                       lightmaps + (i * BLOCK_HEIGHT + theRect->t) *
@@ -1557,7 +1557,7 @@ void GL_BuildLightmaps(void) {
   }
 
   if (!gl_texsort.value)
-    GL_SelectTexture(TEXTURE1_SGIS);
+    GL_SelectTexture(GL_TEXTURE1_ARB);
 
   //
   // upload all lightmaps that were filled
@@ -1579,5 +1579,5 @@ void GL_BuildLightmaps(void) {
   }
 
   if (!gl_texsort.value)
-    GL_SelectTexture(TEXTURE0_SGIS);
+    GL_SelectTexture(GL_TEXTURE0_ARB);
 }
