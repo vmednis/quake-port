@@ -195,6 +195,7 @@ void GL_Init(void) {
 double frameStartTime = 0.0;
 double frameTimeAcc = 0.0;
 unsigned int frameCount = 0;
+keydest_t prev_key_dest = key_game;
 void GL_BeginRendering(int *x, int *y, int *width, int *height) {
   frameStartTime = Sys_FloatTime();
   *x = 0;
@@ -206,6 +207,7 @@ void GL_EndRendering(void) {
   glFlush();
   SDL_GL_SwapWindow(vid_window);
 
+  // Track frame times
   double frameEndTime = Sys_FloatTime();
   frameTimeAcc += frameEndTime - frameStartTime;
   frameCount++;
@@ -216,5 +218,11 @@ void GL_EndRendering(void) {
     }
     frameTimeAcc = 0.0;
     frameCount = 0;
+  }
+
+  // Should we capture or release the mouse?
+  if (prev_key_dest != key_dest) {
+    SDL_SetWindowRelativeMouseMode(vid_window, key_dest == key_game);
+    prev_key_dest = key_dest;
   }
 }

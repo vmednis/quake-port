@@ -47,7 +47,6 @@ OBJS = \
 	$(OBJS_DIR)/console.o \
 	$(OBJS_DIR)/crc.o \
 	$(OBJS_DIR)/cvar.o \
-	\
 	$(OBJS_DIR)/gl_draw.o \
 	$(OBJS_DIR)/gl_mesh.o \
 	$(OBJS_DIR)/gl_model.o \
@@ -59,9 +58,9 @@ OBJS = \
 	$(OBJS_DIR)/gl_screen.o \
 	$(OBJS_DIR)/gl_test.o \
 	$(OBJS_DIR)/gl_warp.o \
-	\
 	$(OBJS_DIR)/host.o \
 	$(OBJS_DIR)/host_cmd.o \
+	$(OBJS_DIR)/input.o \
 	$(OBJS_DIR)/keys.o \
 	$(OBJS_DIR)/menu.o \
 	$(OBJS_DIR)/mathlib.o \
@@ -87,7 +86,6 @@ OBJS = \
 	$(OBJS_DIR)/cd_null.o \
 	$(OBJS_DIR)/sys_null.o \
 	$(OBJS_DIR)/vid_null.o \
-	$(OBJS_DIR)/in_null.o \
 	$(OBJS_DIR)/snd_null.o \
 
 $(BUILD_DIR)/quake : $(OBJS) | prepare
