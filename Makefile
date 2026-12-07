@@ -5,7 +5,7 @@ BUILD_DIR=./build
 OBJS_DIR=$(BUILD_DIR)/objs
 
 CINCLUDES=$(shell pkg-config --cflags sdl3 sdl3-mixer)
-DO_CC=$(CC) -DGLQUAKE $(CFLAGS) $(CINCLUDES) -o $@ -c $<
+DO_CC=$(CC) $(CFLAGS) $(CINCLUDES) -o $@ -c $<
 
 LDFLAGS=-lm -framework OpenGL
 LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer)
