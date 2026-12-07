@@ -14,7 +14,7 @@ LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer)
 # SETUP AND BUILD
 #############################################################################
 
-.PHONY: targets prepare clean compdb
+.PHONY: targets prepare clean compdb prepare-tools
 
 TARGETS = $(BUILD_DIR)/quake
 targets: $(TARGETS)
@@ -30,6 +30,23 @@ clean:
 compdb:
 	bear -- make clean
 	bear -- make
+
+prepare-tools:
+	mkdir -p $(BUILD_DIR)
+	mkdir -p $(OBJS_DIR)
+	mkdir -p $(OBJS_DIR)/common
+	mkdir -p $(OBJS_DIR)/light
+	mkdir -p $(OBJS_DIR)/qbsp
+	mkdir -p $(OBJS_DIR)/qcc
+	mkdir -p $(OBJS_DIR)/vis
+
+TOOLS = \
+	$(BUILD_DIR)/light \
+	$(BUILD_DIR)/qbsp \
+	$(BUILD_DIR)/qcc \
+	$(BUILD_DIR)/vis
+
+tools: $(TOOLS)
 
 #############################################################################
 # Quake
@@ -93,3 +110,84 @@ $(BUILD_DIR)/quake : $(OBJS) | prepare
 
 $(OBJS): $(OBJS_DIR)/%.o :  $(MOUNT_DIR)/%.c | prepare
 	$(DO_CC)
+
+#############################################################################
+# Tools
+#############################################################################
+
+TOOLS_INCLUDE=-I ./qutils/common
+TOOLS_DIR=./qutils
+
+# common
+
+COMMON_OBJS = \
+	$(OBJS_DIR)/common/cmdlib.o \
+	$(OBJS_DIR)/common/bspfile.o \
+	$(OBJS_DIR)/common/mathlib.o
+
+$(COMMON_OBJS): $(OBJS_DIR)/%.o :  $(TOOLS_DIR)/%.c | prepare-tools
+	$(CC) $(TOOLS_INCLUDE) -o $@ -c $<
+
+# light
+
+LIGHT_OBJS = \
+	$(OBJS_DIR)/light/entities.o \
+	$(OBJS_DIR)/light/light.o \
+	$(OBJS_DIR)/light/ltface.o \
+	$(OBJS_DIR)/light/threads.o \
+	$(OBJS_DIR)/light/trace.o
+
+$(BUILD_DIR)/light : $(LIGHT_OBJS) $(COMMON_OBJS) | prepare-tools
+	$(CC) $(CFLAGS) -o $@ $(LIGHT_OBJS) $(COMMON_OBJS)
+
+$(LIGHT_OBJS): $(OBJS_DIR)/%.o :  $(TOOLS_DIR)/%.c | prepare-tools
+	$(CC) $(TOOLS_INCLUDE) -o $@ -c $<
+
+# qbsp
+
+QBSP_OBJS = \
+	$(OBJS_DIR)/qbsp/brush.o \
+	$(OBJS_DIR)/qbsp/csg4.o \
+	$(OBJS_DIR)/qbsp/map.o \
+	$(OBJS_DIR)/qbsp/merge.o \
+	$(OBJS_DIR)/qbsp/nodraw.o \
+	$(OBJS_DIR)/qbsp/outside.o \
+	$(OBJS_DIR)/qbsp/portals.o \
+	$(OBJS_DIR)/qbsp/qbsp.o \
+	$(OBJS_DIR)/qbsp/region.o \
+	$(OBJS_DIR)/qbsp/solidbsp.o \
+	$(OBJS_DIR)/qbsp/surfaces.o \
+	$(OBJS_DIR)/qbsp/tjunc.o \
+	$(OBJS_DIR)/qbsp/writebsp.o
+
+$(BUILD_DIR)/qbsp : $(QBSP_OBJS) $(COMMON_OBJS) | prepare-tools
+	$(CC) $(CFLAGS) -o $@ $(QBSP_OBJS) $(COMMON_OBJS)
+
+$(QBSP_OBJS): $(OBJS_DIR)/%.o :  $(TOOLS_DIR)/%.c | prepare-tools
+	$(CC) $(TOOLS_INCLUDE) -o $@ -c $<
+
+# qcc
+
+QCC_OBJS = \
+	$(OBJS_DIR)/qcc/pr_comp.o \
+	$(OBJS_DIR)/qcc/pr_lex.o \
+	$(OBJS_DIR)/qcc/qcc.o \
+
+$(BUILD_DIR)/qcc : $(QCC_OBJS) $(COMMON_OBJS) | prepare-tools
+	$(CC) $(CFLAGS) -o $@ $(QCC_OBJS) $(COMMON_OBJS)
+
+$(QCC_OBJS): $(OBJS_DIR)/%.o :  $(TOOLS_DIR)/%.c | prepare-tools
+	$(CC) $(TOOLS_INCLUDE) -o $@ -c $<
+
+# vis
+
+VIS_OBJS = \
+	$(OBJS_DIR)/vis/flow.o \
+	$(OBJS_DIR)/vis/soundpvs.o \
+	$(OBJS_DIR)/vis/vis.o
+
+$(BUILD_DIR)/vis : $(VIS_OBJS) $(COMMON_OBJS) | prepare-tools
+	$(CC) $(CFLAGS) -o $@ $(VIS_OBJS) $(COMMON_OBJS)
+
+$(VIS_OBJS): $(OBJS_DIR)/%.o :  $(TOOLS_DIR)/%.c | prepare-tools
+	$(CC) $(TOOLS_INCLUDE) -o $@ -c $<
