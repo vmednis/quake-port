@@ -36,7 +36,7 @@ compdb:
 #############################################################################
 
 OBJS = \
-	$(OBJS_DIR)/cd_null.o \
+	$(OBJS_DIR)/cdaudio.o \
 	$(OBJS_DIR)/chase.o \
 	$(OBJS_DIR)/cl_demo.o \
 	$(OBJS_DIR)/cl_input.o \
@@ -51,6 +51,7 @@ OBJS = \
 	$(OBJS_DIR)/gl_draw.o \
 	$(OBJS_DIR)/gl_mesh.o \
 	$(OBJS_DIR)/gl_model.o \
+	$(OBJS_DIR)/gl_particles.o \
 	$(OBJS_DIR)/gl_refrag.o \
 	$(OBJS_DIR)/gl_rlight.o \
 	$(OBJS_DIR)/gl_rmain.o \
@@ -74,15 +75,14 @@ OBJS = \
 	$(OBJS_DIR)/pr_cmds.o \
 	$(OBJS_DIR)/pr_edict.o \
 	$(OBJS_DIR)/pr_exec.o \
-	$(OBJS_DIR)/r_part.o \
 	$(OBJS_DIR)/sbar.o \
-	$(OBJS_DIR)/snd_null.o \
+	$(OBJS_DIR)/sound.o \
 	$(OBJS_DIR)/sv_main.o \
 	$(OBJS_DIR)/sv_move.o \
 	$(OBJS_DIR)/sv_phys.o \
 	$(OBJS_DIR)/sv_user.o \
-	$(OBJS_DIR)/sys_null.o \
-	$(OBJS_DIR)/vid_null.o \
+	$(OBJS_DIR)/sys.o \
+	$(OBJS_DIR)/vid.o \
 	$(OBJS_DIR)/view.o	\
 	$(OBJS_DIR)/wad.o \
 	$(OBJS_DIR)/world.o \
