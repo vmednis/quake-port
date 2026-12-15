@@ -40,6 +40,12 @@ typedef struct edict_s {
 
   entity_state_t baseline;
 
+  enum {
+    QUAKEC,
+    LUA
+  } prog_type;
+
+  int lua_ref;
   float freetime; // sv.time when the object was freed
   entvars_t v;    // C exported fields from progs
   // other fields from progs come immediately after
@@ -129,3 +135,18 @@ void ED_PrintEdicts(void);
 void ED_PrintNum(int ent);
 
 eval_t *GetEdictFieldValue(edict_t *ed, char *field);
+
+// QuakeC stuff
+void QC_LoadProgs(void);
+
+// LUA stuff
+typedef struct LUAEntityClass {
+    char *name;
+    int ref;
+    struct LUAEntityClass *next;
+} LUAEntityClass;
+
+LUAEntityClass *lua_classes;
+void LUA_LoadProgs();
+int LUA_CreateEntity(const char *className, edict_t *entity);
+void LUA_CallEntityMethod(int ent_ref, const char *name);

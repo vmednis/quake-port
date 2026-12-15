@@ -130,10 +130,15 @@ qboolean SV_RunThink(edict_t *ent) {
                          // it is possible to start that way
                          // by a trigger with a local time.
   ent->v.nextthink = 0;
-  pr_global_struct->time = thinktime;
-  pr_global_struct->self = EDICT_TO_PROG(ent);
-  pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
-  PR_ExecuteProgram(ent->v.think);
+
+  if (ent->prog_type == LUA) {
+    LUA_CallEntityMethod(ent->lua_ref, "on_think");
+  } else {
+    pr_global_struct->time = thinktime;
+    pr_global_struct->self = EDICT_TO_PROG(ent);
+    pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
+    PR_ExecuteProgram(ent->v.think);
+  }
   return !ent->free;
 }
 

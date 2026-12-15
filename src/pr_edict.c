@@ -205,10 +205,10 @@ ddef_t *ED_FindGlobal(char *name) {
 
 /*
 ============
-ED_FindFunction
+QC_FindFunction
 ============
 */
-dfunction_t *ED_FindFunction(char *name) {
+dfunction_t *QC_FindFunction(char *name) {
   dfunction_t *func;
   int i;
 
@@ -712,7 +712,7 @@ qboolean ED_ParseEpair(void *base, ddef_t *key, char *s) {
     break;
 
   case ev_function:
-    func = ED_FindFunction(s);
+    func = QC_FindFunction(s);
     if (!func) {
       Con_Printf("Can't find function %s\n", s);
       return false;
@@ -879,8 +879,16 @@ void ED_LoadFromFile(char *data) {
       continue;
     }
 
+    // Try creating a lua entity first
+    int lua_ref = LUA_CreateEntity(pr_strings + ent->v.classname, ent);
+    if (lua_ref) {
+      ent->prog_type = LUA;
+      ent->lua_ref = lua_ref;
+      continue;
+    }
+
     // look for the spawn function
-    func = ED_FindFunction(pr_strings + ent->v.classname);
+    func = QC_FindFunction(pr_strings + ent->v.classname);
 
     if (!func) {
       Con_Printf("No spawn function for:\n");
@@ -889,6 +897,7 @@ void ED_LoadFromFile(char *data) {
       continue;
     }
 
+    ent->prog_type = QUAKEC;
     pr_global_struct->self = EDICT_TO_PROG(ent);
     PR_ExecuteProgram(func - pr_functions);
   }
@@ -901,7 +910,7 @@ void ED_LoadFromFile(char *data) {
 PR_LoadProgs
 ===============
 */
-void PR_LoadProgs(void) {
+void QC_LoadProgs(void) {
   int i;
 
   // flush the non-C variable lookup cache
@@ -912,7 +921,7 @@ void PR_LoadProgs(void) {
 
   progs = (dprograms_t *)COM_LoadHunkFile("progs.dat");
   if (!progs)
-    Sys_Error("PR_LoadProgs: couldn't load progs.dat");
+    Sys_Error("QC_LoadProgs: couldn't load progs.dat");
   Con_DPrintf("Programs occupy %iK.\n", com_filesize / 1024);
 
   for (i = 0; i < com_filesize; i++)
@@ -964,7 +973,7 @@ void PR_LoadProgs(void) {
   for (i = 0; i < progs->numfielddefs; i++) {
     pr_fielddefs[i].type = LittleShort(pr_fielddefs[i].type);
     if (pr_fielddefs[i].type & DEF_SAVEGLOBAL)
-      Sys_Error("PR_LoadProgs: pr_fielddefs[i].type & DEF_SAVEGLOBAL");
+      Sys_Error("QC_LoadProgs: pr_fielddefs[i].type & DEF_SAVEGLOBAL");
     pr_fielddefs[i].ofs = LittleShort(pr_fielddefs[i].ofs);
     pr_fielddefs[i].s_name = LittleLong(pr_fielddefs[i].s_name);
   }

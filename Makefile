@@ -4,11 +4,11 @@ MOUNT_DIR=./src
 BUILD_DIR=./build
 OBJS_DIR=$(BUILD_DIR)/objs
 
-CINCLUDES=$(shell pkg-config --cflags sdl3 sdl3-mixer)
+CINCLUDES=$(shell pkg-config --cflags sdl3 sdl3-mixer lua)
 DO_CC=$(CC) $(CFLAGS) $(CINCLUDES) -o $@ -c $<
 
 LDFLAGS=-lm -framework OpenGL
-LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer)
+LDLIBS=$(shell pkg-config --libs sdl3 sdl3-mixer lua)
 
 #############################################################################
 # SETUP AND BUILD
@@ -81,6 +81,9 @@ OBJS = \
 	$(OBJS_DIR)/host_cmd.o \
 	$(OBJS_DIR)/input.o \
 	$(OBJS_DIR)/keys.o \
+	$(OBJS_DIR)/lua_entity.o \
+	$(OBJS_DIR)/lua_main.o \
+	$(OBJS_DIR)/lua_server.o \
 	$(OBJS_DIR)/mathlib.o \
 	$(OBJS_DIR)/menu.o \
 	$(OBJS_DIR)/net_bsd.o \
@@ -92,6 +95,7 @@ OBJS = \
 	$(OBJS_DIR)/pr_cmds.o \
 	$(OBJS_DIR)/pr_edict.o \
 	$(OBJS_DIR)/pr_exec.o \
+	$(OBJS_DIR)/progs.o \
 	$(OBJS_DIR)/sbar.o \
 	$(OBJS_DIR)/sound.o \
 	$(OBJS_DIR)/sv_main.o \
