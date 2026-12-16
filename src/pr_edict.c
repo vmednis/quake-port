@@ -20,6 +20,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // sv_edict.c -- entity dictionary
 
 #include "quakedef.h"
+#include <string.h>
 
 dprograms_t *progs;
 dfunction_t *pr_functions;
@@ -852,6 +853,9 @@ void ED_LoadFromFile(char *data) {
       ent = EDICT_NUM(0);
     else
       ent = ED_Alloc();
+
+    char *args = malloc(strlen(data));
+    strcpy(args, data);
     data = ED_ParseEdict(data, ent);
 
     // remove things from different skill levels or deathmatch
@@ -880,7 +884,8 @@ void ED_LoadFromFile(char *data) {
     }
 
     // Try creating a lua entity first
-    int lua_ref = LUA_CreateEntity(pr_strings + ent->v.classname, ent);
+    int lua_ref = LUA_CreateEntity(ent, pr_strings + ent->v.classname, args);
+    free(args);
     if (lua_ref) {
       ent->prog_type = LUA;
       ent->lua_ref = lua_ref;

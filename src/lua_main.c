@@ -4,6 +4,7 @@
 
 #include <lua/lua.h>
 #include <lua/lauxlib.h>
+#include <string.h>
 
 lua_State *lua_state = NULL;
 LUAEntityClass *lua_classes = NULL;
@@ -65,7 +66,7 @@ void LUA_LoadProgs() {
   }
 }
 
-int LUA_CreateEntity(const char *className, edict_t *entity) {
+int LUA_CreateEntity(edict_t *entity, const char *className, char *args) {
   LUAEntityClass *class = lua_classes;
   while (class) {
     if (!strcmp(className, class->name))
@@ -93,7 +94,30 @@ int LUA_CreateEntity(const char *className, edict_t *entity) {
   lua_rawgeti(lua_state, LUA_REGISTRYINDEX, ent_ref);
   lua_getfield(lua_state, -1, "on_spawn");
   lua_rawgeti(lua_state, LUA_REGISTRYINDEX, ent_ref);
-  lua_call(lua_state, 1, 0);
+  lua_createtable(lua_state, 0, 0);
+
+  char *rest = args;
+  while (1) {
+    rest = COM_Parse(rest);
+
+    if (com_token[0] == '{')
+      continue;
+
+    if (com_token[0] == '}')
+      break;
+
+    char key[1024];
+    strcpy(key, com_token);
+
+    char value[1024];
+    rest = COM_Parse(rest);
+    strcpy(value, com_token);
+
+    lua_pushstring(lua_state, value);
+    lua_setfield(lua_state, -2, key);
+  }
+
+  lua_call(lua_state, 2, 0);
 
   return ent_ref;
 }

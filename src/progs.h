@@ -148,5 +148,5 @@ typedef struct LUAEntityClass {
 
 LUAEntityClass *lua_classes;
 void LUA_LoadProgs();
-int LUA_CreateEntity(const char *className, edict_t *entity);
+int LUA_CreateEntity(edict_t *entity, const char *className, char *args);
 void LUA_CallEntityMethod(int ent_ref, const char *name);
