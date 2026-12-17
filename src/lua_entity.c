@@ -118,6 +118,32 @@ static int lua_entity_f_set_solid(lua_State *L) {
   return 0;
 }
 
+// ARGS:
+// 1 self
+// 2 velocity
+static int lua_entity_f_set_velocity(lua_State *L) {
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checktype(L, 2, LUA_TTABLE);
+
+  lua_pushvalue(L, 1);
+  lua_getfield(L, -1, "engine_data");
+  edict_t *entity = lua_touserdata(L, -1);
+
+  lua_pushvalue(L, 2);
+  lua_getfield(L, -1, "x");
+  entity->v.velocity[0] = luaL_checknumber(L, -1);
+
+  lua_pushvalue(L, 2);
+  lua_getfield(L, -1, "y");
+  entity->v.velocity[1] = luaL_checknumber(L, -1);
+
+  lua_pushvalue(L, 2);
+  lua_getfield(L, -1, "z");
+  entity->v.velocity[2] = luaL_checknumber(L, -1);
+
+  return 0;
+}
+
 void lua_entity_pushclass(lua_State *L) {
   lua_checkstack(L, 2);
 
@@ -146,4 +172,7 @@ void lua_entity_pushclass(lua_State *L) {
 
   lua_pushcfunction(L, lua_entity_f_set_solid);
   lua_setfield(L, -2, "set_solid");
+
+  lua_pushcfunction(L, lua_entity_f_set_velocity);
+  lua_setfield(L, -2, "set_velocity");
 }

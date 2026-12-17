@@ -6,6 +6,7 @@
 #include "lua_entity.h"
 #include "lua_server.h"
 #include "lua_const.h"
+#include "lua_vector.h"
 
 lua_State *lua_state = NULL;
 LUAEntityClass *lua_classes = NULL;
@@ -64,6 +65,9 @@ void LUA_LoadProgs() {
 
     lua_const_pushsolid(lua_state);
     lua_setglobal(lua_state, "SOLID");
+
+    lua_vector_pushclass(lua_state);
+    lua_setglobal(lua_state, "Vector");
 
     lua_load(lua_state, ReadLUAFile, f, "main.lua", NULL);
     lua_call(lua_state, 0, 0);

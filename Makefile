@@ -85,6 +85,7 @@ OBJS = \
 	$(OBJS_DIR)/lua_entity.o \
 	$(OBJS_DIR)/lua_main.o \
 	$(OBJS_DIR)/lua_server.o \
+	$(OBJS_DIR)/lua_vector.o \
 	$(OBJS_DIR)/mathlib.o \
 	$(OBJS_DIR)/menu.o \
 	$(OBJS_DIR)/net_bsd.o \
