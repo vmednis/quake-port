@@ -1,10 +1,11 @@
-#include "quakedef.h"
-#include "lua_entity.h"
-#include "lua_server.h"
-
 #include <lua/lua.h>
 #include <lua/lauxlib.h>
 #include <string.h>
+
+#include "quakedef.h"
+#include "lua_entity.h"
+#include "lua_server.h"
+#include "lua_const.h"
 
 lua_State *lua_state = NULL;
 LUAEntityClass *lua_classes = NULL;
@@ -57,6 +58,12 @@ void LUA_LoadProgs() {
 
     lua_server_pushlib(lua_state);
     lua_setglobal(lua_state, "server");
+
+    lua_const_pushmovetype(lua_state);
+    lua_setglobal(lua_state, "MOVETYPE");
+
+    lua_const_pushsolid(lua_state);
+    lua_setglobal(lua_state, "SOLID");
 
     lua_load(lua_state, ReadLUAFile, f, "main.lua", NULL);
     lua_call(lua_state, 0, 0);

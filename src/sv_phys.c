@@ -157,15 +157,23 @@ void SV_Impact(edict_t *e1, edict_t *e2) {
 
   pr_global_struct->time = sv.time;
   if (e1->v.touch && e1->v.solid != SOLID_NOT) {
-    pr_global_struct->self = EDICT_TO_PROG(e1);
-    pr_global_struct->other = EDICT_TO_PROG(e2);
-    PR_ExecuteProgram(e1->v.touch);
+    if (e1->prog_type == LUA) {
+      Sys_Error("Unimplemented lua v.touch");
+    } else {
+      pr_global_struct->self = EDICT_TO_PROG(e1);
+      pr_global_struct->other = EDICT_TO_PROG(e2);
+      PR_ExecuteProgram(e1->v.touch);
+    }
   }
 
   if (e2->v.touch && e2->v.solid != SOLID_NOT) {
-    pr_global_struct->self = EDICT_TO_PROG(e2);
-    pr_global_struct->other = EDICT_TO_PROG(e1);
-    PR_ExecuteProgram(e2->v.touch);
+    if (e2->prog_type == LUA) {
+      Sys_Error("Unimplemented lua v.touch");
+    } else {
+      pr_global_struct->self = EDICT_TO_PROG(e2);
+      pr_global_struct->other = EDICT_TO_PROG(e1);
+      PR_ExecuteProgram(e2->v.touch);
+    }
   }
 
   pr_global_struct->self = old_self;
@@ -495,9 +503,13 @@ void SV_PushMove(edict_t *pusher, float movetime) {
       // if the pusher has a "blocked" function, call it
       // otherwise, just stay in place until the obstacle is gone
       if (pusher->v.blocked) {
-        pr_global_struct->self = EDICT_TO_PROG(pusher);
-        pr_global_struct->other = EDICT_TO_PROG(check);
-        PR_ExecuteProgram(pusher->v.blocked);
+        if (pusher->prog_type == LUA) {
+          Sys_Error("unimplemented lua v.blocked");
+        } else {
+          pr_global_struct->self = EDICT_TO_PROG(pusher);
+          pr_global_struct->other = EDICT_TO_PROG(check);
+          PR_ExecuteProgram(pusher->v.blocked);
+        }
       }
 
       // move back any entities we already moved
@@ -661,13 +673,17 @@ void SV_Physics_Pusher(edict_t *ent) {
   }
 
   if (thinktime > oldltime && thinktime <= ent->v.ltime) {
-    ent->v.nextthink = 0;
-    pr_global_struct->time = sv.time;
-    pr_global_struct->self = EDICT_TO_PROG(ent);
-    pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
-    PR_ExecuteProgram(ent->v.think);
-    if (ent->free)
-      return;
+    if (ent->prog_type == LUA) {
+      LUA_CallEntityMethod(ent->lua_ref, "on_think");
+    } else {
+      ent->v.nextthink = 0;
+      pr_global_struct->time = sv.time;
+      pr_global_struct->self = EDICT_TO_PROG(ent);
+      pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
+      PR_ExecuteProgram(ent->v.think);
+      if (ent->free)
+        return;
+    }
   }
 }
 

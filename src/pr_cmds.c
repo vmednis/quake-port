@@ -140,6 +140,7 @@ void SetMinMaxSize(edict_t *e, float *min, float *max, qboolean rotate) {
     VectorCopy(min, rmin);
     VectorCopy(max, rmax);
   } else {
+    // This never gets called??? WTF
     // find min / max for rotations
     angles = e->v.angles;
 
@@ -1407,8 +1408,6 @@ void PF_WriteString(void) { MSG_WriteString(WriteDest(), G_STRING(OFS_PARM1)); }
 void PF_WriteEntity(void) { MSG_WriteShort(WriteDest(), G_EDICTNUM(OFS_PARM1)); }
 
 //=============================================================================
-
-int SV_ModelIndex(char *name);
 
 void PF_makestatic(void) {
   edict_t *ent;

@@ -81,6 +81,7 @@ OBJS = \
 	$(OBJS_DIR)/host_cmd.o \
 	$(OBJS_DIR)/input.o \
 	$(OBJS_DIR)/keys.o \
+	$(OBJS_DIR)/lua_const.o \
 	$(OBJS_DIR)/lua_entity.o \
 	$(OBJS_DIR)/lua_main.o \
 	$(OBJS_DIR)/lua_server.o \
